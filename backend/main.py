@@ -1,0 +1,37 @@
+import logging
+import os
+import sqlite3
+from contextlib import asynccontextmanager
+from pathlib import Path
+
+from fastapi import FastAPI
+from fastapi.responses import JSONResponse
+
+from . import database
+
+
+def create_app(db_path=None):
+    path = Path(db_path or os.getenv("TUFFY_DB_PATH", str(database.HERE / "data" / "tuffy.sqlite3")))
+
+    @asynccontextmanager
+    async def lifespan(app):
+        database.initialize(path)
+        yield
+
+    app = FastAPI(title="TuffyReviews Sprint 1 API", version="0.1.0", lifespan=lifespan)
+
+    @app.exception_handler(sqlite3.Error)
+    async def database_error(request, error):
+        logging.getLogger(__name__).error("Database request failed", exc_info=error)
+        return JSONResponse(status_code=503, content={"detail": "Database unavailable. Check the API terminal."})
+
+    @app.get("/health")
+    def health():
+        with database.connect(path) as db:
+            db.execute("SELECT product_id FROM products LIMIT 1").fetchall()
+        return {"status": "ok", "database": "connected"}
+
+    return app
+
+
+app = create_app()
