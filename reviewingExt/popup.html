@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tuffy Reviews</title>
+
+  <link rel="stylesheet" href="popup.css">
+</head>
+
+<body>
+
+  <header>
+    <h1>Tuffy Reviews</h1>
+    <p>Shopping Assistant</p>
+  </header>
+
+  <nav>
+    <button class="tab-button active" data-tab="product">
+      Product
+    </button>
+
+    <button class="tab-button" data-tab="reviews">
+      Reviews
+    </button>
+
+    <button class="tab-button" data-tab="analysis">
+      Analysis
+    </button>
+
+    <button class="tab-button" data-tab="pricing">
+      Pricing
+    </button>
+  </nav>
+
+  <main>
+
+    <section id="product" class="tab-content active">
+      <h2>Product</h2>
+
+      <div class="card">
+        <h3>Product Information</h3>
+        <p id="product-name">Product name will appear here.</p>
+        <p id="product-price">Price: --</p>
+        <p id="product-retailer">Retailer: --</p>
+      </div>
+    </section>
+
+    <section id="reviews" class="tab-content">
+      <h2>Reviews</h2>
+
+      <div class="card">
+        <h3>Review Summary</h3>
+        <p>Review information will appear here.</p>
+      </div>
+    </section>
+
+    <section id="analysis" class="tab-content">
+      <h2>Analysis</h2>
+
+      <div class="card">
+        <h3>Product Analysis</h3>
+        <p>Sentiment and trust analysis will appear here.</p>
+      </div>
+    </section>
+
+    <section id="pricing" class="tab-content">
+      <h2>Pricing</h2>
+
+      <div class="card">
+        <h3>Price History</h3>
+        <p>Pricing information will appear here.</p>
+      </div>
+    </section>
+
+  </main>
+
+  <script src="popup.js"></script>
+
+</body>
+
+</html>
