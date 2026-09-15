@@ -1,5 +1,5 @@
 * { box-sizing: border-box; }
-body { width: 340px; margin: 0; font: 14px/1.5 system-ui, sans-serif; color: #14243b; background: #f5f7fb; }
+body { width: 380px; margin: 0; font: 14px/1.5 system-ui, sans-serif; color: #14243b; background: #f5f7fb; }
 header { background: #15375c; color: white; padding: 22px; }
 h1 { margin: 5px 0; font-size: 27px; }
 .eyebrow { font-size: 11px; letter-spacing: .12em; color: #ffd193; }
@@ -7,3 +7,17 @@ main { padding: 18px 22px; }
 button { border: 0; border-radius: 7px; padding: 10px 12px; background: #174e87; color: white; font: inherit; cursor: pointer; }
 button:disabled { opacity: .6; cursor: wait; }
 button:focus-visible { outline: 3px solid #e69b38; outline-offset: 2px; }
+
+/* Card 1: search interface only. Keep styles scoped to this section. */
+#product-search { margin-bottom: 20px; }
+#search-heading { font-size: 21px; margin: 0 0 6px; }
+.search-intro { margin: 0 0 18px; color: #526176; }
+#search-form label { display: block; font-weight: 600; margin-bottom: 7px; }
+#search-query { display: block; width: 100%; min-width: 0; border: 1px solid #8e9bad; border-radius: 7px; padding: 11px; font: inherit; color: #14243b; background: white; }
+#search-query::placeholder { color: #59677a; font-size: 12px; }
+#search-query:focus-visible { outline: 3px solid #e69b38; outline-offset: 2px; }
+#search-help { margin: 7px 0 12px; font-size: 12px; color: #526176; }
+#search-button { width: 100%; }
+#search-results { margin-top: 20px; padding: 16px; border: 1px solid #d0d9e5; border-radius: 8px; background: white; }
+#search-results-heading { margin: 0 0 8px; font-size: 15px; }
+#search-status { margin: 0; color: #526176; overflow-wrap: anywhere; }
