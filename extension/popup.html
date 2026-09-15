@@ -10,6 +10,23 @@
 <body>
   <header><span class="eyebrow">SPRINT 1 · FOUNDATION</span><h1>TuffyReviews</h1></header>
   <main>
+    <section id="product-search" aria-labelledby="search-heading">
+      <h2 id="search-heading">Find a product</h2>
+      <p class="search-intro">Enter a product name or paste a product link.</p>
+      <form id="search-form">
+        <label for="search-query">Product name or link</label>
+        <input id="search-query" name="query" type="text"
+          placeholder="e.g. Sony headphones or a product URL"
+          aria-describedby="search-help" autocomplete="off">
+        <p id="search-help">Product search is coming soon.</p>
+        <button id="search-button" type="submit">Search</button>
+      </form>
+      <section id="search-results" aria-labelledby="search-results-heading">
+        <h3 id="search-results-heading">Search results</h3>
+        <p id="search-status" role="status" aria-live="polite">Your search results will appear here.</p>
+        <div id="search-results-list"></div>
+      </section>
+    </section>
     <p id="connection" role="status" aria-live="polite">Checking connection…</p>
     <button id="check" type="button">Check connection</button>
     <!-- Trust & Review Intelligence -->
