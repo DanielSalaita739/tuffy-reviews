@@ -514,3 +514,10 @@ retryReview.addEventListener(
    ========================================================= */
 
 void checkConnection();
+
+// Card 1 provides the form only. Product lookup and API wiring are later cards.
+document.getElementById("search-form").addEventListener("submit", (event) => {
+  event.preventDefault();
+  document.getElementById("search-status").textContent =
+    "Product search is coming soon.";
+});

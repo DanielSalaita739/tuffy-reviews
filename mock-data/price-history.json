@@ -1,0 +1,26 @@
+{
+  "productId": "P12345",
+  "productName": "Example Product",
+  "priceHistory": [
+    {
+      "id": "PR001",
+      "retailerId": "R001",
+      "price": 399.99,
+      "currency": "USD",
+      "capturedAt": "2026-09-01T12:00:00Z"
+    },
+    {"id": "PR002",
+      "retailerId": "R001",
+      "price": 379.99,
+      "currency": "USD",
+      "capturedAt": "2026-09-03T12:00:00Z"
+    },
+    {
+      "id": "PR003",
+      "retailerId": "R001",
+      "price": 349.99,
+      "currency": "USD",
+      "capturedAt": "2026-09-05T12:00:00Z"
+    }
+  ]
+}
