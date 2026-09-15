@@ -26,3 +26,57 @@ def highest_price(records):
 
 def average_price(records):
     return sum(record.price for record in records) / len(records)
+
+
+def save_price_record(db, record):
+    db.execute(
+        """
+        INSERT INTO price_records (
+            id,
+            product_id,
+            retailer_id,
+            price,
+            currency,
+            captured_at
+        )
+        VALUES (?, ?, ?, ?, ?, ?)
+        """,
+        (
+            record.id,
+            record.product_id,
+            record.retailer_id,
+            record.price,
+            record.currency,
+            record.captured_at.isoformat(),
+        ),
+    )
+
+
+def get_price_records(db, product_id):
+    rows = db.execute(
+        """
+        SELECT
+            id,
+            product_id,
+            retailer_id,
+            price,
+            currency,
+            captured_at
+        FROM price_records
+        WHERE product_id = ?
+        ORDER BY captured_at ASC
+        """,
+        (product_id,),
+    ).fetchall()
+
+    return [
+        PriceRecord(
+            id=row["id"],
+            product_id=row["product_id"],
+            retailer_id=row["retailer_id"],
+            price=row["price"],
+            currency=row["currency"],
+            captured_at=datetime.fromisoformat(row["captured_at"]),
+        )
+        for row in rows
+    ]

@@ -9,6 +9,23 @@ CREATE TABLE IF NOT EXISTS products (
     currency TEXT,
     is_demo INTEGER NOT NULL DEFAULT 1 CHECK (is_demo IN (0, 1))
 );
+
+CREATE TABLE IF NOT EXISTS price_records (
+
+    id TEXT PRIMARY KEY,
+
+    product_id TEXT NOT NULL REFERENCES products(product_id) ON DELETE CASCADE,
+
+    retailer_id TEXT NOT NULL,
+
+    price REAL NOT NULL CHECK (price >= 0),
+
+    currency TEXT NOT NULL,
+
+    captured_at TEXT NOT NULL
+
+);
+
 CREATE TABLE IF NOT EXISTS analyses (
     product_id TEXT PRIMARY KEY REFERENCES products(product_id) ON DELETE CASCADE,
     trust_score INTEGER NOT NULL CHECK (trust_score BETWEEN 0 AND 100),
