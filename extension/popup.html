@@ -1,78 +1,272 @@
 <!doctype html>
 <html lang="en">
+
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+
   <title>TuffyReviews</title>
+
   <link rel="stylesheet" href="popup.css">
   <script type="module" src="popup.js"></script>
 </head>
-<body>
-  <header><span class="eyebrow">SPRINT 1 · FOUNDATION</span><h1>TuffyReviews</h1></header>
-  <main>
-    <section id="product-search" aria-labelledby="search-heading">
-      <h2 id="search-heading">Find a product</h2>
-      <p class="search-intro">Enter a product name or paste a product link.</p>
-      <form id="search-form">
-        <label for="search-query">Product name or link</label>
-        <input id="search-query" name="query" type="text"
-          placeholder="Try headphones or keyboard"
-          aria-describedby="search-help" autocomplete="off">
-        <p id="search-help">Demo catalog only — names, prices, ratings, and illustrations are sample data.</p>
-        <button id="search-button" type="submit">Search</button>
-      </form>
-      <section id="search-results" aria-labelledby="search-results-heading">
-        <h3 id="search-results-heading">Search results</h3>
-        <p id="search-status" role="status" aria-live="polite">Your search results will appear here.</p>
-        <ul id="search-results-list" aria-label="Matching products"></ul>
-      </section>
-    </section>
-    <p id="connection" role="status" aria-live="polite">Checking connection…</p>
-    <button id="check" type="button">Check connection</button>
-    <!-- Trust & Review Intelligence -->
-    <section id="trust-review">
 
-      <!-- Loading state -->
-      <div id="loading-state" hidden>
-        <p>Analyzing reviews…</p>
+<body>
+
+  <!-- HEADER -->
+  <header>
+    <div>
+      <span class="eyebrow">SPRINT 1 · DASHBOARD FOUNDATION</span>
+      <h1>TuffyReviews</h1>
+    </div>
+
+    <span id="connection-badge" class="status-badge">
+      Checking...
+    </span>
+  </header>
+
+
+  <!-- DASHBOARD NAVIGATION -->
+  <nav class="dashboard-tabs" aria-label="Dashboard sections">
+
+    <button class="tab active" type="button" data-section="product-section">
+      Product
+    </button>
+
+    <button class="tab" type="button" data-section="reviews-section">
+      Reviews
+    </button>
+
+    <button class="tab" type="button" data-section="analysis-section">
+      Analysis
+    </button>
+
+    <button class="tab" type="button" data-section="pricing-section">
+      Pricing
+    </button>
+
+  </nav>
+
+
+  <main>
+
+    <!-- ===================================================== -->
+    <!-- PRODUCT TAB -->
+    <!-- Keeps teammate's product search functionality -->
+    <!-- ===================================================== -->
+
+    <section id="product-section" class="dashboard-section active">
+
+      <section id="product-search" aria-labelledby="search-heading">
+
+        <h2 id="search-heading">
+          Find a product
+        </h2>
+
+        <p class="search-intro">
+          Enter a product name or paste a product link.
+        </p>
+
+        <form id="search-form">
+
+          <label for="search-query">
+            Product name or link
+          </label>
+
+          <input id="search-query" name="query" type="text" placeholder="e.g. Sony headphones or a product URL"
+            aria-describedby="search-help" autocomplete="off">
+
+          <p id="search-help">
+            Search integration is under development.
+          </p>
+
+          <button id="search-button" type="submit">
+            Search
+          </button>
+
+        </form>
+
+
+        <section id="search-results" aria-labelledby="search-results-heading">
+
+          <h3 id="search-results-heading">
+            Search results
+          </h3>
+
+          <p id="search-status" role="status" aria-live="polite">
+            Your search results will appear here.
+          </p>
+
+          <div id="search-results-list"></div>
+
+        </section>
+
+      </section>
+
+    </section>
+
+
+    <!-- ===================================================== -->
+    <!-- REVIEWS TAB -->
+    <!-- Reuses teammate's review summary + pros/cons -->
+    <!-- ===================================================== -->
+
+    <section id="reviews-section" class="dashboard-section">
+
+      <div class="section-heading">
+        <h2>Reviews</h2>
+        <p>
+          Review summaries and common customer feedback.
+        </p>
       </div>
 
-      <!-- Successful results -->
-      <div id="results-state" hidden>
 
-        <div class="product-header">
-          <h2 id="product-name">Product Name</h2>
+      <!-- Loading -->
+      <div id="reviews-loading" class="card" hidden>
+
+        <p>Loading review information...</p>
+
+      </div>
+
+
+      <!-- Review Results -->
+      <div id="reviews-results" hidden>
+
+        <div class="card">
+
+          <h3 id="review-product-name">
+            Product Name
+          </h3>
+
+          <div class="review-summary">
+
+            <h3>Review Summary</h3>
+
+            <p id="review-summary-text">
+              Review information will appear here.
+            </p>
+
+          </div>
+
         </div>
 
-        <div class="trust-header">
-          <h3>Trust Score</h3>
-          <span id="trust-score" class="trust-badge">--</span>
-        </div>
-
-        <div id="review-warning" class="warning" hidden></div>
-
-        <div class="review-summary">
-          <h3>Review Summary</h3>
-          <p id="review-summary-text"></p>
-        </div>
 
         <div class="pros-cons">
 
-          <div>
+          <div class="card">
+
             <h3>Pros</h3>
+
             <ul id="pros-list"></ul>
+
           </div>
 
-          <div>
+
+          <div class="card">
+
             <h3>Cons</h3>
+
             <ul id="cons-list"></ul>
+
           </div>
 
         </div>
+
       </div>
 
+
+      <!-- Empty state -->
+      <div id="reviews-empty" class="card">
+
+        <p class="muted">
+          Search for a product to view review information.
+        </p>
+
+      </div>
+
+    </section>
+
+
+    <!-- ===================================================== -->
+    <!-- ANALYSIS TAB -->
+    <!-- Keeps teammate's trust score / warning functionality -->
+    <!-- ===================================================== -->
+
+    <section id="analysis-section" class="dashboard-section">
+
+      <div class="section-heading">
+
+        <h2>Analysis</h2>
+
+        <p>
+          Trust and review intelligence for the selected product.
+        </p>
+
+      </div>
+
+
+      <!-- Loading -->
+      <div id="loading-state" class="card" hidden>
+
+        <p>Analyzing reviews...</p>
+
+      </div>
+
+
+      <!-- Successful analysis -->
+      <div id="results-state" hidden>
+
+        <div class="card">
+
+          <div class="product-header">
+
+            <h3 id="product-name">
+              Product Name
+            </h3>
+
+          </div>
+
+
+          <div class="trust-header">
+
+            <div>
+              <span class="card-label">
+                TRUST SCORE
+              </span>
+
+              <h3>
+                Review Reliability
+              </h3>
+            </div>
+
+            <span id="trust-score" class="trust-badge">
+              --
+            </span>
+
+          </div>
+
+
+          <div id="review-warning" class="warning" hidden>
+          </div>
+
+        </div>
+
+      </div>
+
+
+      <!-- Default state -->
+      <div id="analysis-empty" class="card">
+
+        <p class="muted">
+          Search for a product to begin review analysis.
+        </p>
+
+      </div>
+
+
       <!-- Error state -->
-      <div id="error-state" hidden>
+      <div id="error-state" class="card error-card" hidden>
+
         <p id="error-message">
           Unable to load review information.
         </p>
@@ -80,8 +274,99 @@
         <button id="retry-review" type="button">
           Retry
         </button>
+
       </div>
+
     </section>
+
+
+    <!-- ===================================================== -->
+    <!-- PRICING TAB -->
+    <!-- Your Sprint 1 placeholder / dashboard foundation -->
+    <!-- ===================================================== -->
+
+    <section id="pricing-section" class="dashboard-section">
+
+      <div class="section-heading">
+
+        <h2>Pricing</h2>
+
+        <p>
+          Current price and historical pricing insights.
+        </p>
+
+      </div>
+
+
+      <div class="price-grid">
+
+        <div class="metric-card">
+
+          <span class="metric-label">
+            Current
+          </span>
+
+          <strong id="current-price">
+            --
+          </strong>
+
+        </div>
+
+
+        <div class="metric-card">
+
+          <span class="metric-label">
+            Lowest
+          </span>
+
+          <strong id="lowest-price">
+            --
+          </strong>
+
+        </div>
+
+      </div>
+
+
+      <div class="card">
+
+        <h3>Price History</h3>
+
+        <div class="price-placeholder">
+
+          <p>
+            Price history will appear here once tracking is connected.
+          </p>
+
+        </div>
+
+      </div>
+
+    </section>
+
+
+    <section class="system-status">
+
+      <div>
+
+        <span class="card-label">
+          SYSTEM STATUS
+        </span>
+
+        <p id="connection" role="status" aria-live="polite">
+          Checking connection...
+        </p>
+
+      </div>
+
+      <button id="check" class="secondary-button" type="button">
+        Check
+      </button>
+
+    </section>
+
   </main>
+
 </body>
+
 </html>
