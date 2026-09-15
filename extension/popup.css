@@ -1,9 +1,138 @@
-* { box-sizing: border-box; }
-body { width: 340px; margin: 0; font: 14px/1.5 system-ui, sans-serif; color: #14243b; background: #f5f7fb; }
-header { background: #15375c; color: white; padding: 22px; }
-h1 { margin: 5px 0; font-size: 27px; }
-.eyebrow { font-size: 11px; letter-spacing: .12em; color: #ffd193; }
-main { padding: 18px 22px; }
-button { border: 0; border-radius: 7px; padding: 10px 12px; background: #174e87; color: white; font: inherit; cursor: pointer; }
-button:disabled { opacity: .6; cursor: wait; }
-button:focus-visible { outline: 3px solid #e69b38; outline-offset: 2px; }
+* {
+  box-sizing: border-box;
+}
+
+body {
+  width: 380px;
+  margin: 0;
+  font: 14px/1.5 system-ui, sans-serif;
+  color: #14243b;
+  background: #f5f7fb;
+}
+
+header {
+  background: #15375c;
+  color: white;
+  padding: 18px 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+h1 {
+  margin: 4px 0 0;
+  font-size: 25px;
+}
+
+h2 {
+  margin-top: 0;
+  font-size: 18px;
+}
+
+h3 {
+  margin-top: 0;
+  margin-bottom: 6px;
+  font-size: 15px;
+}
+
+.eyebrow {
+  font-size: 10px;
+  letter-spacing: .12em;
+  color: #ffd193;
+}
+
+.status-badge {
+  font-size: 11px;
+  padding: 5px 8px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, .15);
+  white-space: nowrap;
+}
+
+.status-badge.connected {
+  background: #dff6e6;
+  color: #185c2f;
+}
+
+.status-badge.error {
+  background: #fde4e4;
+  color: #8a2424;
+}
+
+.tabs {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  border-bottom: 1px solid #dce2ea;
+  background: white;
+}
+
+.tab {
+  border: 0;
+  border-radius: 0;
+  padding: 11px 5px;
+  background: white;
+  color: #37516f;
+  cursor: pointer;
+  font-size: 12px;
+}
+
+.tab:hover {
+  background: #eef3f9;
+}
+
+.tab.active {
+  background: #e9f1fa;
+  color: #15375c;
+  font-weight: 700;
+  border-bottom: 3px solid #174e87;
+}
+
+main {
+  padding: 16px 18px 18px;
+}
+
+.dashboard-section {
+  display: none;
+}
+
+.dashboard-section.active {
+  display: block;
+}
+
+.card,
+.system-card {
+  background: white;
+  border: 1px solid #dde4ec;
+  border-radius: 10px;
+  padding: 14px;
+  margin-bottom: 14px;
+}
+
+.system-card {
+  margin-top: 16px;
+}
+
+.muted {
+  color: #6a7788;
+}
+
+button {
+  border: 0;
+  border-radius: 7px;
+  padding: 10px 12px;
+  background: #174e87;
+  color: white;
+  font: inherit;
+  cursor: pointer;
+}
+
+button:disabled {
+  opacity: .6;
+  cursor: wait;
+}
+
+button:focus-visible {
+  outline: 3px solid #e69b38;
+  outline-offset: 2px;
+}
