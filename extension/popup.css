@@ -2,39 +2,46 @@
   box-sizing: border-box;
 }
 
+
+/* =========================================================
+   BASE
+   ========================================================= */
+
 body {
-  width: 380px;
+  width: 390px;
+  min-height: 520px;
   margin: 0;
+
   font: 14px/1.5 system-ui, sans-serif;
+
   color: #14243b;
   background: #f5f7fb;
 }
 
+
+/* =========================================================
+   HEADER
+   ========================================================= */
+
 header {
   background: #15375c;
   color: white;
+
   padding: 18px 20px;
+
   display: flex;
-  align-items: center;
   justify-content: space-between;
-  gap: 12px;
+  align-items: center;
+
+  gap: 14px;
 }
+
 
 h1 {
   margin: 4px 0 0;
   font-size: 25px;
 }
 
-h2 {
-  margin-top: 0;
-  font-size: 18px;
-}
-
-h3 {
-  margin-top: 0;
-  margin-bottom: 6px;
-  font-size: 15px;
-}
 
 .eyebrow {
   font-size: 10px;
@@ -42,97 +49,473 @@ h3 {
   color: #ffd193;
 }
 
+
 .status-badge {
-  font-size: 11px;
-  padding: 5px 8px;
+  padding: 5px 9px;
+
   border-radius: 999px;
-  background: rgba(255, 255, 255, .15);
+
+  font-size: 11px;
+  font-weight: 600;
+
   white-space: nowrap;
+
+  background: rgba(255, 255, 255, .15);
+  color: white;
 }
+
 
 .status-badge.connected {
   background: #dff6e6;
   color: #185c2f;
 }
 
+
 .status-badge.error {
   background: #fde4e4;
   color: #8a2424;
 }
 
-.tabs {
+
+/* =========================================================
+   DASHBOARD NAVIGATION
+   ========================================================= */
+
+.dashboard-tabs {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
-  border-bottom: 1px solid #dce2ea;
+
   background: white;
+
+  border-bottom: 1px solid #d3dce8;
 }
+
 
 .tab {
   border: 0;
   border-radius: 0;
+
   padding: 11px 5px;
+
   background: white;
-  color: #37516f;
-  cursor: pointer;
+  color: #526176;
+
+  font: inherit;
   font-size: 12px;
+  font-weight: 600;
+
+  cursor: pointer;
+
+  border-bottom: 3px solid transparent;
 }
+
 
 .tab:hover {
   background: #eef3f9;
 }
 
+
 .tab.active {
-  background: #e9f1fa;
   color: #15375c;
-  font-weight: 700;
-  border-bottom: 3px solid #174e87;
+  background: #f7f9fc;
+
+  border-bottom-color: #e69b38;
 }
 
+
+/* =========================================================
+   MAIN CONTENT
+   ========================================================= */
+
 main {
-  padding: 16px 18px 18px;
+  padding: 18px;
 }
+
 
 .dashboard-section {
   display: none;
 }
 
+
 .dashboard-section.active {
   display: block;
 }
 
-.card,
-.system-card {
-  background: white;
-  border: 1px solid #dde4ec;
-  border-radius: 10px;
-  padding: 14px;
-  margin-bottom: 14px;
+
+.section-heading {
+  margin-bottom: 16px;
 }
 
-.system-card {
-  margin-top: 16px;
+
+.section-heading h2 {
+  margin: 0 0 4px;
+  font-size: 21px;
 }
+
+
+.section-heading p {
+  margin: 0;
+  color: #526176;
+}
+
+
+/* =========================================================
+   SHARED CARDS
+   ========================================================= */
+
+.card {
+  padding: 15px;
+
+  margin-bottom: 14px;
+
+  border: 1px solid #d0d9e5;
+  border-radius: 9px;
+
+  background: white;
+}
+
+
+.card h3 {
+  margin: 0 0 8px;
+  font-size: 15px;
+}
+
+
+.card p:last-child {
+  margin-bottom: 0;
+}
+
+
+.card-label,
+.metric-label {
+  display: block;
+
+  margin-bottom: 3px;
+
+  font-size: 10px;
+  font-weight: 700;
+
+  letter-spacing: .09em;
+
+  color: #64748a;
+}
+
 
 .muted {
-  color: #6a7788;
+  color: #526176;
 }
+
+
+/* =========================================================
+   BUTTONS
+   ========================================================= */
 
 button {
   border: 0;
+
   border-radius: 7px;
+
   padding: 10px 12px;
+
   background: #174e87;
   color: white;
+
   font: inherit;
+
   cursor: pointer;
 }
+
 
 button:disabled {
   opacity: .6;
   cursor: wait;
 }
 
+
 button:focus-visible {
   outline: 3px solid #e69b38;
   outline-offset: 2px;
+}
+
+
+.secondary-button {
+  background: white;
+  color: #174e87;
+
+  border: 1px solid #9eb0c4;
+
+  padding: 7px 10px;
+}
+
+
+/* =========================================================
+   PRODUCT SEARCH
+   ========================================================= */
+
+#product-search {
+  margin-bottom: 10px;
+}
+
+
+#search-heading {
+  margin: 0 0 6px;
+  font-size: 21px;
+}
+
+
+.search-intro {
+  margin: 0 0 18px;
+  color: #526176;
+}
+
+
+#search-form label {
+  display: block;
+
+  margin-bottom: 7px;
+
+  font-weight: 600;
+}
+
+
+#search-query {
+  display: block;
+
+  width: 100%;
+  min-width: 0;
+
+  border: 1px solid #8e9bad;
+  border-radius: 7px;
+
+  padding: 11px;
+
+  font: inherit;
+  color: #14243b;
+
+  background: white;
+}
+
+
+#search-query::placeholder {
+  color: #59677a;
+  font-size: 12px;
+}
+
+
+#search-query:focus-visible {
+  outline: 3px solid #e69b38;
+  outline-offset: 2px;
+}
+
+
+#search-help {
+  margin: 7px 0 12px;
+
+  font-size: 12px;
+
+  color: #526176;
+}
+
+
+#search-button {
+  width: 100%;
+}
+
+
+#search-results {
+  margin-top: 20px;
+
+  padding: 16px;
+
+  border: 1px solid #d0d9e5;
+  border-radius: 8px;
+
+  background: white;
+}
+
+
+#search-results-heading {
+  margin: 0 0 8px;
+
+  font-size: 15px;
+}
+
+
+#search-status {
+  margin: 0;
+
+  color: #526176;
+
+  overflow-wrap: anywhere;
+}
+
+
+#search-results-list {
+  margin-top: 10px;
+}
+
+
+/* =========================================================
+   REVIEWS
+   ========================================================= */
+
+.review-summary h3 {
+  margin-top: 14px;
+}
+
+
+.pros-cons {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+
+  gap: 10px;
+}
+
+
+.pros-cons ul {
+  margin: 7px 0 0;
+  padding-left: 18px;
+}
+
+
+/* =========================================================
+   ANALYSIS / TRUST
+   ========================================================= */
+
+.product-header h3 {
+  font-size: 17px;
+}
+
+
+.trust-header {
+  display: flex;
+
+  justify-content: space-between;
+  align-items: center;
+
+  gap: 15px;
+
+  margin-top: 12px;
+}
+
+
+.trust-header h3 {
+  margin: 0;
+}
+
+
+.trust-badge {
+  display: flex;
+
+  align-items: center;
+  justify-content: center;
+
+  min-width: 55px;
+  min-height: 55px;
+
+  padding: 8px;
+
+  border-radius: 50%;
+
+  background: #e8f0f8;
+  color: #15375c;
+
+  font-size: 18px;
+  font-weight: 700;
+}
+
+
+.warning {
+  margin-top: 14px;
+
+  padding: 10px;
+
+  border-radius: 7px;
+
+  background: #fff3cd;
+  color: #684f00;
+}
+
+
+.error-card {
+  border-color: #e7bbbb;
+  background: #fffafa;
+}
+
+
+/* =========================================================
+   PRICING
+   ========================================================= */
+
+.price-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+
+  gap: 10px;
+
+  margin-bottom: 14px;
+}
+
+
+.metric-card {
+  padding: 14px;
+
+  border: 1px solid #d0d9e5;
+  border-radius: 9px;
+
+  background: white;
+}
+
+
+.metric-card strong {
+  font-size: 19px;
+  color: #15375c;
+}
+
+
+.price-placeholder {
+  min-height: 90px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  text-align: center;
+
+  border: 1px dashed #b6c2d1;
+  border-radius: 7px;
+
+  color: #64748a;
+  background: #f8fafc;
+
+  padding: 15px;
+}
+
+
+/* =========================================================
+   SYSTEM STATUS
+   ========================================================= */
+
+.system-status {
+  margin-top: 22px;
+
+  padding-top: 14px;
+
+  border-top: 1px solid #d0d9e5;
+
+  display: flex;
+
+  justify-content: space-between;
+  align-items: center;
+
+  gap: 12px;
+}
+
+
+.system-status p {
+  margin: 3px 0 0;
+
+  font-size: 12px;
+
+  color: #526176;
 }
