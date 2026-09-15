@@ -16,15 +16,15 @@
       <form id="search-form">
         <label for="search-query">Product name or link</label>
         <input id="search-query" name="query" type="text"
-          placeholder="e.g. Sony headphones or a product URL"
+          placeholder="Try headphones or keyboard"
           aria-describedby="search-help" autocomplete="off">
-        <p id="search-help">Product search is coming soon.</p>
+        <p id="search-help">Demo catalog only — names, prices, ratings, and illustrations are sample data.</p>
         <button id="search-button" type="submit">Search</button>
       </form>
       <section id="search-results" aria-labelledby="search-results-heading">
         <h3 id="search-results-heading">Search results</h3>
         <p id="search-status" role="status" aria-live="polite">Your search results will appear here.</p>
-        <div id="search-results-list"></div>
+        <ul id="search-results-list" aria-label="Matching products"></ul>
       </section>
     </section>
     <p id="connection" role="status" aria-live="polite">Checking connection…</p>
