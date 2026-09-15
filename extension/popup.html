@@ -12,6 +12,59 @@
   <main>
     <p id="connection" role="status" aria-live="polite">Checking connection…</p>
     <button id="check" type="button">Check connection</button>
+    <!-- Trust & Review Intelligence -->
+    <section id="trust-review">
+
+      <!-- Loading state -->
+      <div id="loading-state" hidden>
+        <p>Analyzing reviews…</p>
+      </div>
+
+      <!-- Successful results -->
+      <div id="results-state" hidden>
+
+        <div class="product-header">
+          <h2 id="product-name">Product Name</h2>
+        </div>
+
+        <div class="trust-header">
+          <h3>Trust Score</h3>
+          <span id="trust-score" class="trust-badge">--</span>
+        </div>
+
+        <div id="review-warning" class="warning" hidden></div>
+
+        <div class="review-summary">
+          <h3>Review Summary</h3>
+          <p id="review-summary-text"></p>
+        </div>
+
+        <div class="pros-cons">
+
+          <div>
+            <h3>Pros</h3>
+            <ul id="pros-list"></ul>
+          </div>
+
+          <div>
+            <h3>Cons</h3>
+            <ul id="cons-list"></ul>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- Error state -->
+      <div id="error-state" hidden>
+        <p id="error-message">
+          Unable to load review information.
+        </p>
+
+        <button id="retry-review" type="button">
+          Retry
+        </button>
+      </div>
+    </section>
   </main>
 </body>
 </html>
