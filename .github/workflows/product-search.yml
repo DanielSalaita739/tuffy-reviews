@@ -1,0 +1,46 @@
+name: Product Search CI
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  product-search-tests:
+    name: Product Search Tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check out code
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
+
+      - name: Set up Node.js
+        uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: '24'
+          package-manager-cache: false
+
+      # The search suite uses only Node's built-in modules; no install is needed.
+      - name: Run product search tests
+        id: search-tests
+        run: npm run test:search
+
+      - name: Write test summary
+        if: always()
+        env:
+          TEST_RESULT: ${{ steps.search-tests.outcome }}
+          TESTED_COMMIT: ${{ github.sha }}
+        run: |
+          {
+            echo '## Product Search Tests'
+            echo "Result: $TEST_RESULT"
+            echo "Tested commit: $TESTED_COMMIT"
+            echo 'Command: npm run test:search'
+            echo 'Open the Run product search tests step for individual test results.'
+          } >> "$GITHUB_STEP_SUMMARY"
