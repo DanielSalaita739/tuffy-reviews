@@ -12,6 +12,15 @@ class PriceRecord:
     captured_at: datetime
 
 
+@dataclass
+class PriceObservation:
+    product_id: str | None
+    retailer_id: str | None
+    price: float | None
+    currency: str | None
+    captured_at: datetime | None
+
+
 def current_price(records):
     return records[-1].price
 
@@ -80,3 +89,31 @@ def get_price_records(db, product_id):
         )
         for row in rows
     ]
+
+
+def validate_price_observation(observation: PriceObservation) -> bool:
+    if not observation.product_id:
+        raise ValueError("product_id is required")
+
+    if not observation.retailer_id:
+        raise ValueError("retailer_id is required")
+
+    if observation.price is None:
+        raise ValueError("price is unavailable")
+
+    if not isinstance(observation.price, (int, float)):
+        raise ValueError("price must be numeric")
+
+    if observation.price < 0:
+        raise ValueError("price cannot be negative")
+
+    if not observation.currency:
+        raise ValueError("currency is required")
+
+    if observation.captured_at is None:
+        raise ValueError("captured_at is required")
+
+    if not isinstance(observation.captured_at, datetime):
+        raise ValueError("captured_at must be a datetime")
+
+    return True
