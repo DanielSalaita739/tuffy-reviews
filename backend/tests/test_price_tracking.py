@@ -2,12 +2,15 @@ from datetime import datetime
 
 from backend.price_tracking import (
     PriceRecord,
+    PriceObservation,
     current_price,
     lowest_price,
     highest_price,
     average_price,
+    validate_price_observation,
 )
 
+import pytest
 
 def test_price_statistics():
     records = [
@@ -41,3 +44,116 @@ def test_price_statistics():
     assert lowest_price(records) == 349.99
     assert highest_price(records) == 399.99
     assert round(average_price(records), 2) == 376.66
+
+def test_valid_price_observation():
+    observation = PriceObservation(
+        product_id="P12345",
+        retailer_id="R001",
+        price=349.99,
+        currency="USD",
+        captured_at=datetime(2026, 9, 21),
+    )
+
+    assert validate_price_observation(observation) is True
+
+
+def test_missing_product_id():
+    observation = PriceObservation(
+        product_id=None,
+        retailer_id="R001",
+        price=349.99,
+        currency="USD",
+        captured_at=datetime(2026, 9, 21),
+    )
+
+    with pytest.raises(ValueError, match="product_id is required"):
+        validate_price_observation(observation)
+
+def test_missing_retailer_id():
+    observation = PriceObservation(
+        product_id="P12345",
+        retailer_id=None,
+        price=349.99,
+        currency="USD",
+        captured_at=datetime(2026, 9, 21),
+    )
+
+    with pytest.raises(ValueError, match="retailer_id is required"):
+        validate_price_observation(observation)
+
+
+def test_missing_price():
+    observation = PriceObservation(
+        product_id="P12345",
+        retailer_id="R001",
+        price=None,
+        currency="USD",
+        captured_at=datetime(2026, 9, 21),
+    )
+
+    with pytest.raises(ValueError, match="price is unavailable"):
+        validate_price_observation(observation)
+
+
+def test_negative_price():
+    observation = PriceObservation(
+        product_id="P12345",
+        retailer_id="R001",
+        price=-10.00,
+        currency="USD",
+        captured_at=datetime(2026, 9, 21),
+    )
+
+    with pytest.raises(ValueError, match="price cannot be negative"):
+        validate_price_observation(observation)
+
+
+def test_missing_currency():
+    observation = PriceObservation(
+        product_id="P12345",
+        retailer_id="R001",
+        price=349.99,
+        currency=None,
+        captured_at=datetime(2026, 9, 21),
+    )
+
+    with pytest.raises(ValueError, match="currency is required"):
+        validate_price_observation(observation)
+
+
+def test_missing_timestamp():
+    observation = PriceObservation(
+        product_id="P12345",
+        retailer_id="R001",
+        price=349.99,
+        currency="USD",
+        captured_at=None,
+    )
+
+    with pytest.raises(ValueError, match="captured_at is required"):
+        validate_price_observation(observation)
+
+def test_malformed_price():
+    observation = PriceObservation(
+        product_id="P12345",
+        retailer_id="R001",
+        price="349.99",
+        currency="USD",
+        captured_at=datetime(2026, 9, 21),
+    )
+
+    with pytest.raises(ValueError, match="price must be numeric"):
+        validate_price_observation(observation)
+
+
+def test_invalid_timestamp():
+    observation = PriceObservation(
+        product_id="P12345",
+        retailer_id="R001",
+        price=349.99,
+        currency="USD",
+        captured_at="2026-09-21",
+    )
+
+    with pytest.raises(ValueError, match="captured_at must be a datetime"):
+        validate_price_observation(observation)
