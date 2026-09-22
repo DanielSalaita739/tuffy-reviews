@@ -3,6 +3,7 @@
   "private": true,
   "scripts": {
     "test": "node --test tests/product-search.test.mjs",
-    "test:search": "node --test tests/product-search.test.mjs"
+    "test:search": "node --test tests/product-search.test.mjs",
+    "test:intelligence": "node --test tests/review-intelligence.test.mjs"
   }
 }

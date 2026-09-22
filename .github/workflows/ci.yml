@@ -1,15 +1,87 @@
 name: Tuffy Reviews CI
 
 on:
-  push:
-    branches:
-      - main
   pull_request:
-    branches:
-      - main
+    branches: [main]
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
 
 jobs:
-  test:
+  product-search-tests:
+    name: Product Search Tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+
+    steps:
+      - name: Check out code
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
+
+      - name: Set up Node.js
+        uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: '24'
+          package-manager-cache: false
+
+      - name: Run product search tests
+        id: search-tests
+        run: npm run test:search
+
+      - name: Write Product Search test summary
+        if: always()
+        env:
+          TEST_RESULT: ${{ steps.search-tests.outcome }}
+          TESTED_COMMIT: ${{ github.sha }}
+        run: |
+          {
+            echo '## Product Search Tests'
+            echo "Result: $TEST_RESULT"
+            echo "Tested commit: $TESTED_COMMIT"
+            echo 'Command: npm run test:search'
+            echo 'Open the Run product search tests step for individual test results.'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+  review-intelligence-tests:
+    name: Review Intelligence Tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+
+    steps:
+      - name: Check out code
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
+
+      - name: Set up Node.js
+        uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: '24'
+          package-manager-cache: false
+
+      - name: Run Review Intelligence tests
+        id: test-review-intelligence
+        run: npm run test:intelligence
+
+      - name: Write Review Intelligence test summary
+        if: always()
+        env:
+          TEST_RESULT: ${{ steps.test-review-intelligence.outcome }}
+          TESTED_COMMIT: ${{ github.sha }}
+        run: |
+          {
+            echo '## Review Intelligence Tests'
+            echo "Result: $TEST_RESULT"
+            echo "Tested commit: $TESTED_COMMIT"
+            echo 'Command: npm run test:intelligence'
+            echo 'Open the Run Review Intelligence tests step for individual test results.'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+  backend-tests:
+    name: Backend Tests
     runs-on: ubuntu-latest
 
     steps:
