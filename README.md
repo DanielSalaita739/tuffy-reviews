@@ -43,6 +43,10 @@ The only control is **Check connection**. After editing extension files, reload 
 | `backend/tests/` | Setup and connectivity tests |
 | `docs/TEAM.md` | Team setup notes |
 
+## Automated Product Search Tests
+
+Run `npm run test:search` from the repository root. Node.js and npm are required; no package installation, browser, backend, or database is needed. See [search test instructions](docs/PRODUCT-SEARCH.md#automated-search-tests) for coverage and pass/fail behavior.
+
 ## Verify
 
 With the virtual environment activated:
