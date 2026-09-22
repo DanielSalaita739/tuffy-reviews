@@ -27,12 +27,11 @@ jobs:
           node-version: '24'
           package-manager-cache: false
 
-      # The search suite uses only Node's built-in modules; no install is needed.
       - name: Run product search tests
         id: search-tests
         run: npm run test:search
 
-      - name: Write test summary
+      - name: Write Product Search test summary
         if: always()
         env:
           TEST_RESULT: ${{ steps.search-tests.outcome }}
@@ -63,7 +62,6 @@ jobs:
           node-version: '24'
           package-manager-cache: false
 
-      # Review Intelligence tests use Node's built-in test runner.
       - name: Run Review Intelligence tests
         id: test-review-intelligence
         run: npm run test:intelligence
@@ -81,3 +79,36 @@ jobs:
             echo 'Command: npm run test:intelligence'
             echo 'Open the Run Review Intelligence tests step for individual test results.'
           } >> "$GITHUB_STEP_SUMMARY"
+
+  backend-tests:
+    name: Backend Tests
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r backend/requirements.txt
+          pip install pytest httpx
+
+      - name: Display build version
+        run: |
+          echo "Build: sprint2-${{ github.run_number }}"
+          echo "Commit: ${{ github.sha }}"
+
+      - name: Show repository structure
+        run: |
+          pwd
+          find . -maxdepth 3 -type f | sort
+
+      - name: Run automated tests
+        run: |
+          python -m pytest -v
