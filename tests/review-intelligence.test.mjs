@@ -6,8 +6,7 @@ import path from "node:path";
 function loadMock(filename) {
   const filePath = path.join(
     process.cwd(),
-    "src",
-    "mocks",
+    "mock-data",
     filename
   );
 
