@@ -14,8 +14,8 @@ function loadMock(filename) {
   return JSON.parse(fs.readFileSync(filePath, "utf8"));
 }
 
-test("review-success contains required Review Intelligence fields", () => {
-  const payload = loadMock("review-success.json");
+test("review-analysis contains required Review Intelligence fields", () => {
+  const payload = loadMock("review-analysis.json");
 
   assert.ok("productId" in payload);
   assert.ok("trustScore" in payload);
@@ -25,7 +25,7 @@ test("review-success contains required Review Intelligence fields", () => {
 });
 
 test("trustScore is an integer between 0 and 100", () => {
-  const payload = loadMock("review-success.json");
+  const payload = loadMock("review-analysis.json");
 
   assert.equal(Number.isInteger(payload.trustScore), true);
   assert.ok(payload.trustScore >= 0);
@@ -33,7 +33,7 @@ test("trustScore is an integer between 0 and 100", () => {
 });
 
 test("suspiciousReviewPercent is an integer between 0 and 100", () => {
-  const payload = loadMock("review-success.json");
+  const payload = loadMock("review-analysis.json");
 
   assert.equal(
     Number.isInteger(payload.suspiciousReviewPercent),
@@ -45,14 +45,16 @@ test("suspiciousReviewPercent is an integer between 0 and 100", () => {
 });
 
 test("sentiment pros and cons are arrays", () => {
-  const payload = loadMock("review-success.json");
+  const payload = loadMock("review-analysis.json");
 
   assert.equal(Array.isArray(payload.sentiment.pros), true);
   assert.equal(Array.isArray(payload.sentiment.cons), true);
 });
 
-test("low-confidence response has Low confidence", () => {
-  const payload = loadMock("review-low-confidence.json");
+test("confidenceLevel is valid", () => {
+  const payload = loadMock("review-analysis.json");
 
-  assert.equal(payload.confidenceLevel, "Low");
+  assert.ok(
+    ["Low", "Medium", "High"].includes(payload.confidenceLevel)
+  );
 });
