@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
-  "name": "TuffyReviews \u2014 Sprint 1",
-  "version": "0.1.0",
-  "description": "Sprint 1 setup: extension, local API, and SQLite connectivity.",
+  "name": "TuffyReviews \u2014 Sprint 2",
+  "version": "0.2.0",
+  "description": "Sprint 2 dashboard: product selection, review insights, trust analysis, and price history.",
   "action": {
     "default_popup": "popup.html",
     "default_title": "TuffyReviews"
