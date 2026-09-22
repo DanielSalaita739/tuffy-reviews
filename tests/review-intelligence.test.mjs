@@ -17,43 +17,108 @@ test("review-analysis contains required Review Intelligence fields", () => {
   const payload = loadMock("review-analysis.json");
 
   assert.ok("productId" in payload);
+  assert.ok("productName" in payload);
   assert.ok("trustScore" in payload);
-  assert.ok("suspiciousReviewPercent" in payload);
-  assert.ok("sentiment" in payload);
-  assert.ok("confidenceLevel" in payload);
+  assert.ok("suspiciousReviewPercentage" in payload);
+  assert.ok("totalReviews" in payload);
+  assert.ok("confidence" in payload);
+  assert.ok("summary" in payload);
+  assert.ok("pros" in payload);
+  assert.ok("cons" in payload);
 });
 
 test("trustScore is an integer between 0 and 100", () => {
   const payload = loadMock("review-analysis.json");
 
-  assert.equal(Number.isInteger(payload.trustScore), true);
+  assert.equal(
+    Number.isInteger(payload.trustScore),
+    true
+  );
+
   assert.ok(payload.trustScore >= 0);
   assert.ok(payload.trustScore <= 100);
 });
 
-test("suspiciousReviewPercent is an integer between 0 and 100", () => {
+test("suspiciousReviewPercentage is an integer between 0 and 100", () => {
   const payload = loadMock("review-analysis.json");
 
   assert.equal(
-    Number.isInteger(payload.suspiciousReviewPercent),
+    Number.isInteger(payload.suspiciousReviewPercentage),
     true
   );
 
-  assert.ok(payload.suspiciousReviewPercent >= 0);
-  assert.ok(payload.suspiciousReviewPercent <= 100);
+  assert.ok(payload.suspiciousReviewPercentage >= 0);
+  assert.ok(payload.suspiciousReviewPercentage <= 100);
 });
 
-test("sentiment pros and cons are arrays", () => {
+test("pros and cons are arrays", () => {
   const payload = loadMock("review-analysis.json");
 
-  assert.equal(Array.isArray(payload.sentiment.pros), true);
-  assert.equal(Array.isArray(payload.sentiment.cons), true);
+  assert.equal(
+    Array.isArray(payload.pros),
+    true
+  );
+
+  assert.equal(
+    Array.isArray(payload.cons),
+    true
+  );
 });
 
-test("confidenceLevel is valid", () => {
+test("confidence is valid", () => {
   const payload = loadMock("review-analysis.json");
 
   assert.ok(
-    ["Low", "Medium", "High"].includes(payload.confidenceLevel)
+    ["low", "medium", "high"].includes(payload.confidence)
+  );
+});
+
+test("productId is a non-empty string", () => {
+  const payload = loadMock("review-analysis.json");
+
+  assert.equal(
+    typeof payload.productId,
+    "string"
+  );
+
+  assert.ok(
+    payload.productId.trim().length > 0
+  );
+});
+
+test("productName is a non-empty string", () => {
+  const payload = loadMock("review-analysis.json");
+
+  assert.equal(
+    typeof payload.productName,
+    "string"
+  );
+
+  assert.ok(
+    payload.productName.trim().length > 0
+  );
+});
+
+test("totalReviews is a non-negative integer", () => {
+  const payload = loadMock("review-analysis.json");
+
+  assert.equal(
+    Number.isInteger(payload.totalReviews),
+    true
+  );
+
+  assert.ok(payload.totalReviews >= 0);
+});
+
+test("summary is a non-empty string", () => {
+  const payload = loadMock("review-analysis.json");
+
+  assert.equal(
+    typeof payload.summary,
+    "string"
+  );
+
+  assert.ok(
+    payload.summary.trim().length > 0
   );
 });
