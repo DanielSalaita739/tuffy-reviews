@@ -5,8 +5,10 @@ CREATE TABLE IF NOT EXISTS products (
     brand TEXT,
     retailer TEXT,
     product_url TEXT,
+    image_path TEXT,
     price REAL CHECK (price >= 0),
     currency TEXT,
+    rating REAL CHECK (rating BETWEEN 0 AND 5),
     is_demo INTEGER NOT NULL DEFAULT 1 CHECK (is_demo IN (0, 1))
 );
 
