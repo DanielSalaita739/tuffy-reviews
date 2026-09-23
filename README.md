@@ -21,6 +21,12 @@ Keep the terminal running. Visit http://127.0.0.1:8000/health to check connectiv
 
 Startup creates `backend/data/tuffy.sqlite3` with the starter tables if needed. No sample records are inserted. Existing records are preserved. Each teammate runs their own local database; the database and virtual environment are ignored by Git.
 
+## Add the shared sample product
+
+With the virtual environment activated, run `python -m backend.seed_product` from the repository root. This stores the proposed shared sample **Example Product / P12345** in SQLite and safely adds missing image/rating columns to older databases. Repeating the command does not create a duplicate or overwrite existing non-null product details.
+
+See [product information](docs/PRODUCT-INFORMATION.md) for the field definitions, missing-value rules, and team confirmation needed for the shared product choice. Search integration is a separate task.
+
 ## Load the extension
 
 1. Open `chrome://extensions`.

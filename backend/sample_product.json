@@ -1,0 +1,12 @@
+{
+  "product_id": "P12345",
+  "product_name": "Example Product",
+  "brand": "Demo Brand",
+  "retailer": "Example Store",
+  "product_url": "https://example.com/products/example-product",
+  "image_path": "images/headphones.svg",
+  "price": null,
+  "currency": null,
+  "rating": null,
+  "is_demo": true
+}
