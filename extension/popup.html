@@ -73,11 +73,11 @@
             Product name or link
           </label>
 
-          <input id="search-query" name="query" type="text" placeholder="e.g. Sony headphones or a product URL"
+          <input id="search-query" name="query" type="text" placeholder="e.g. Example Product or a saved product URL"
             aria-describedby="search-help" autocomplete="off">
 
           <p id="search-help">
-            Search integration is under development.
+            Search products saved in the database. Try Example Product or its saved link.
           </p>
 
           <button id="search-button" type="submit">
@@ -97,7 +97,8 @@
             Your search results will appear here.
           </p>
 
-          <div id="search-results-list"></div>
+          <button id="search-retry" type="button" hidden>Retry search</button>
+          <ul id="search-results-list" aria-busy="false"></ul>
 
         </section>
 

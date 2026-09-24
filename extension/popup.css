@@ -353,13 +353,35 @@ button:focus-visible {
 
 
 #search-results-list {
-  margin-top: 10px;
+  margin: 10px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+#search-retry { margin-top: 12px; }
+
+.search-result-card img, .search-image-placeholder {
+  flex: 0 0 56px;
+  width: 56px;
+  height: 56px;
+  object-fit: contain;
+}
+
+.search-image-placeholder {
+  display: flex;
+  align-items: center;
+  text-align: center;
+  font-size: 12px;
+  color: #526176;
 }
 
 
 /* Individual search result card */
 
 .search-result-card {
+  display: flex;
+  gap: 12px;
+  overflow-wrap: anywhere;
   margin-top: 10px;
 
   padding: 12px;
@@ -371,7 +393,7 @@ button:focus-visible {
 }
 
 
-.search-result-card h3 {
+.search-result-card h4 {
   margin: 0 0 5px;
 
   font-size: 14px;

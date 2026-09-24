@@ -45,9 +45,9 @@ Fresh databases have nullable `image_path` and `rating` columns. Existing databa
 
 ## Scope and handoff
 
-This change provides product storage and a repeatable sample command. It adds no search endpoint, selection behavior, review connection, or dashboard changes. The extension still has its separate local catalog with DEMO-H1/DEMO-H2/DEMO-K1 IDs. The review script also has a standalone `12345` example. Those are separate fixtures and have not been silently renamed or joined to P12345.
+Product storage and the sample command now feed the [database search endpoint](PRODUCT-SEARCH.md). The API maps `product_id` to `productId` and `image_path` to `image`. The popup uses those database results; the earlier standalone DEMO-H1/DEMO-H2/DEMO-K1 catalog remains only for compatibility and its existing tests.
 
-For the next search integration task, use this database record and map fields to the frontend's agreed names, such as `product_id` → `productId` and `image_path` → `image`. Keep the same Product ID when connecting review and pricing features.
+The review script still has a standalone `12345` example. Keep the selected database Product ID when connecting review and pricing features in later work. Product selection and those connections are not implemented by search integration.
 
 ## Validation
 

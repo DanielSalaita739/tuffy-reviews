@@ -8,7 +8,9 @@ export async function request(path) {
     const response = await fetch(`${API_BASE}${path}`, { signal: controller.signal });
     if (!response.ok) {
       const body = await response.json().catch(() => ({}));
-      throw new Error(typeof body.detail === "string" ? body.detail : `Request failed (${response.status}).`);
+      const error = new Error(typeof body.detail === "string" ? body.detail : `Request failed (${response.status}).`);
+      error.status = response.status;
+      throw error;
     }
     return await response.json();
   } catch (error) {
