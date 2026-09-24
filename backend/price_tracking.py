@@ -117,3 +117,24 @@ def validate_price_observation(observation: PriceObservation) -> bool:
         raise ValueError("captured_at must be a datetime")
 
     return True
+
+
+def has_price_changed(
+    observation: PriceObservation,
+    records: list[PriceRecord],
+) -> bool:
+    retailer_records = [
+        record
+        for record in records
+        if record.retailer_id == observation.retailer_id
+    ]
+
+    if not retailer_records:
+        return True
+
+    latest_record = max(
+        retailer_records,
+        key=lambda record: record.captured_at,
+    )
+
+    return observation.price != latest_record.price
