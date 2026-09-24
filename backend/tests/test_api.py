@@ -10,7 +10,7 @@ def test_connection_and_empty_schema(tmp_path):
         with sqlite3.connect(path) as db:
             assert db.execute("SELECT COUNT(*) FROM products").fetchone()[0] == 0
             assert db.execute("SELECT COUNT(*) FROM analyses").fetchone()[0] == 0
-        assert client.get("/api/products", params={"q": "Example"}).status_code == 404
+        assert client.get("/api/products", params={"q": "Example"}).json() == []
         assert client.get("/api/products/P12345").status_code == 404
         assert client.get("/api/products/P12345/analysis").status_code == 404
 
