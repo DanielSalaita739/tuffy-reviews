@@ -8,6 +8,7 @@ from backend.price_tracking import (
     highest_price,
     average_price,
     validate_price_observation,
+    has_price_changed,
 )
 
 import pytest
@@ -157,3 +158,123 @@ def test_invalid_timestamp():
 
     with pytest.raises(ValueError, match="captured_at must be a datetime"):
         validate_price_observation(observation)
+
+
+def test_price_changed_with_no_history():
+    observation = PriceObservation(
+        product_id="P12345",
+        retailer_id="R001",
+        price=349.99,
+        currency="USD",
+        captured_at=datetime(2026, 9, 24),
+    )
+
+    assert has_price_changed(observation, []) is True
+
+
+def test_price_unchanged():
+    records = [
+        PriceRecord(
+            id="PR001",
+            product_id="P12345",
+            retailer_id="R001",
+            price=349.99,
+            currency="USD",
+            captured_at=datetime(2026, 9, 23),
+        )
+    ]
+
+    observation = PriceObservation(
+        product_id="P12345",
+        retailer_id="R001",
+        price=349.99,
+        currency="USD",
+        captured_at=datetime(2026, 9, 24),
+    )
+
+    assert has_price_changed(observation, records) is False
+
+
+def test_price_changed():
+    records = [
+        PriceRecord(
+            id="PR001",
+            product_id="P12345",
+            retailer_id="R001",
+            price=349.99,
+            currency="USD",
+            captured_at=datetime(2026, 9, 23),
+        )
+    ]
+
+    observation = PriceObservation(
+        product_id="P12345",
+        retailer_id="R001",
+        price=329.99,
+        currency="USD",
+        captured_at=datetime(2026, 9, 24),
+    )
+
+    assert has_price_changed(observation, records) is True
+
+
+def test_price_change_uses_same_retailer():
+    records = [
+        PriceRecord(
+            id="PR001",
+            product_id="P12345",
+            retailer_id="R001",
+            price=349.99,
+            currency="USD",
+            captured_at=datetime(2026, 9, 23),
+        ),
+        PriceRecord(
+            id="PR002",
+            product_id="P12345",
+            retailer_id="R002",
+            price=329.99,
+            currency="USD",
+            captured_at=datetime(2026, 9, 24),
+        ),
+    ]
+
+    observation = PriceObservation(
+        product_id="P12345",
+        retailer_id="R001",
+        price=349.99,
+        currency="USD",
+        captured_at=datetime(2026, 9, 24),
+    )
+
+    assert has_price_changed(observation, records) is False
+
+
+def test_price_change_uses_latest_record():
+    records = [
+        PriceRecord(
+            id="PR002",
+            product_id="P12345",
+            retailer_id="R001",
+            price=329.99,
+            currency="USD",
+            captured_at=datetime(2026, 9, 24),
+        ),
+        PriceRecord(
+            id="PR001",
+            product_id="P12345",
+            retailer_id="R001",
+            price=349.99,
+            currency="USD",
+            captured_at=datetime(2026, 9, 23),
+        ),
+    ]
+
+    observation = PriceObservation(
+        product_id="P12345",
+        retailer_id="R001",
+        price=329.99,
+        currency="USD",
+        captured_at=datetime(2026, 9, 25),
+    )
+
+    assert has_price_changed(observation, records) is False
