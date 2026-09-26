@@ -1,4 +1,6 @@
 import { request } from "./api.js";
+import { productSelection } from "./dashboard-state.js";
+import { initializeProductDashboard, openSelectedProduct } from "./product-dashboard.js";
 
 
 /* =========================================================
@@ -56,25 +58,22 @@ const tabs = document.querySelectorAll(".tab");
 const dashboardSections =
   document.querySelectorAll(".dashboard-section");
 
-tabs.forEach((tab) => {
-  tab.addEventListener("click", () => {
-    const sectionId = tab.dataset.section;
-
-    tabs.forEach((item) => {
-      item.classList.toggle(
-        "active",
-        item === tab
-      );
-    });
-
-    dashboardSections.forEach((section) => {
-      section.classList.toggle(
-        "active",
-        section.id === sectionId
-      );
-    });
+function showSection(sectionId) {
+  tabs.forEach(tab => {
+    const active = tab.dataset.section === sectionId;
+    tab.classList.toggle("active", active);
+    if (active) tab.setAttribute("aria-current", "page");
+    else tab.removeAttribute("aria-current");
   });
+  dashboardSections.forEach(section => {
+    section.classList.toggle("active", section.id === sectionId);
+  });
+}
+
+tabs.forEach(tab => {
+  tab.addEventListener("click", () => showSection(tab.dataset.section));
 });
+showSection("product-section");
 
 
 /* =========================================================
@@ -96,8 +95,8 @@ const retryButton =
 let searchVersion = 0;
 
 
-function renderProduct(product) {
-  const item = document.createElement("li");
+function renderProduct(product, selectable = true) {
+  const item = document.createElement(selectable ? "li" : "div");
 
   item.className = "search-result-card";
 
@@ -161,8 +160,17 @@ function renderProduct(product) {
   const name =
     document.createElement("h4");
 
-  name.textContent =
-    product.productName;
+  if (selectable) {
+    const open = document.createElement("button");
+    open.type = "button";
+    open.className = "open-product";
+    open.textContent = product.productName;
+    open.setAttribute("aria-label", `Open ${product.productName}`);
+    open.addEventListener("click", () => openSelectedProduct(product.productId, open));
+    name.append(open);
+  } else {
+    name.textContent = product.productName;
+  }
 
 
   const retailer =
@@ -214,6 +222,14 @@ function renderProduct(product) {
     price,
     rating
   );
+
+  if (!selectable) {
+    for (const [label, value] of [["Product ID", product.productId], ["Brand", product.brand], ["Product link", product.productUrl]]) {
+      const field = document.createElement("p");
+      field.textContent = `${label}: ${value || "Unavailable"}`;
+      details.append(field);
+    }
+  }
 
 
   if (product.isDemo) {
@@ -306,7 +322,7 @@ async function search() {
 
 
     resultList.replaceChildren(
-      ...matches.map(renderProduct)
+      ...matches.map(product => renderProduct(product))
     );
 
 
@@ -656,7 +672,13 @@ function renderReviewAnalysis(data) {
    REVIEW INTELLIGENCE MOCK LOADING
    ========================================================= */
 
+let reviewVersion = 0;
+let reviewController;
+
 async function loadReviewAnalysis() {
+  if (productSelection.getState().status !== "idle") return;
+  const version = ++reviewVersion;
+  reviewController?.abort();
   showAnalysisState("loading");
   showReviewsState("loading");
 
@@ -679,6 +701,7 @@ async function loadReviewAnalysis() {
 
   const controller =
     new AbortController();
+  reviewController = controller;
 
 
   /*
@@ -711,6 +734,7 @@ async function loadReviewAnalysis() {
 
     const data =
       await response.json();
+    if (version !== reviewVersion) return;
 
 
     /*
@@ -745,6 +769,7 @@ async function loadReviewAnalysis() {
     showAnalysisState("success");
     showReviewsState("success");
   } catch (error) {
+    if (version !== reviewVersion) return;
     if (error.name === "AbortError") {
       errorMessage.textContent =
         "Review analysis timed out after 5 seconds.";
@@ -785,4 +810,30 @@ analysisRetryButton.addEventListener(
    INITIAL REVIEW INTELLIGENCE LOAD
    ========================================================= */
 
-void loadReviewAnalysis();
+initializeProductDashboard({ renderProduct, showSection });
+
+// The existing mock preview belongs to no selected product. Invalidate it on
+// selection changes so a late preview cannot overwrite a product's empty state.
+productSelection.subscribe(state => {
+  reviewVersion++;
+  reviewController?.abort();
+  showAnalysisState("empty");
+  showReviewsState("empty");
+  for (const element of [analysisProductName, reviewProductName, reviewSummaryText, prosList, consList, reviewWarning, errorMessage]) {
+    element.replaceChildren();
+  }
+  trustScoreBadge.textContent = "--";
+  trustScoreBadge.classList.remove("trust-high", "trust-medium", "trust-low");
+  reviewWarning.hidden = true;
+  document.getElementById("current-price").textContent = "--";
+  document.getElementById("lowest-price").textContent = "--";
+  const preview = state.status === "idle";
+  document.querySelectorAll(".review-preview-label").forEach(label => { label.hidden = !preview; });
+  document.querySelector("#reviews-empty p").textContent = preview
+    ? "Sample reviews are unavailable. Open Analysis to retry."
+    : "Reviews are not connected for this product yet.";
+  document.querySelector("#analysis-empty p").textContent = preview
+    ? "Sample analysis is unavailable."
+    : "Analysis is not connected for this product yet.";
+  if (preview) void loadReviewAnalysis();
+});
