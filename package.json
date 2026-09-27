@@ -2,8 +2,8 @@
   "name": "tuffy-reviews",
   "private": true,
   "scripts": {
-    "test": "node --test tests/product-search.test.mjs",
-    "test:search": "node --test tests/product-search.test.mjs",
+    "test": "node --test tests/product-search.test.mjs tests/product-selection.test.mjs",
+    "test:search": "node --test tests/product-search.test.mjs tests/product-selection.test.mjs",
     "test:intelligence": "node --test tests/review-intelligence.test.mjs"
   }
 }

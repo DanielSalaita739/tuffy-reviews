@@ -1,6 +1,6 @@
 # Database product search
 
-The extension sends `GET /api/products?q=...` to the local FastAPI server. The server reads SQLite and returns a JSON array. The popup no longer searches its built-in sample catalog or falls back to it when the API is offline. Results are not clickable yet.
+The extension sends `GET /api/products?q=...` to the local FastAPI server. The server reads SQLite and returns a JSON array. The popup no longer searches its built-in sample catalog or falls back to it when the API is offline. Click a result’s name (or focus it and press Enter/Space) to open its [product dashboard](PRODUCT-DASHBOARD.md).
 
 ## Try it
 
@@ -53,7 +53,7 @@ npm run test:search
 
 The Python tests exercise the real API with isolated temporary SQLite databases: matching names/URLs, returned fields, unavailable details, no matches, invalid input, changed records, restart, database failures and recovery. They do not modify the development database.
 
-The Node tests cover the earlier standalone sample-search module, retained for compatibility. That module is no longer imported by the popup; those tests alone do not validate the new database integration.
+The Node tests cover the earlier standalone sample-search module (retained for compatibility) and the selected-product state used by the dashboard. The old sample-search module is no longer imported by the popup; database integration is covered by the Python API tests.
 
 The shared `.github/workflows/ci.yml` runs all Python tests under **Backend Tests**, plus the existing **Product Search Tests** and **Review Intelligence Tests** jobs. It runs for pull requests to `main` and pushes to `main`. New backend search tests are discovered automatically when this change is published.
 
@@ -63,6 +63,6 @@ The shared `.github/workflows/ci.yml` runs all Python tests under **Backend Test
 2. Search an unknown name; confirm no results. Submit an empty search or invalid URL; confirm a clear message.
 3. Stop the local API and search; confirm an error and Retry button. Restart the API and retry.
 4. Submit another query during a slow request; confirm old results do not replace it.
-5. Confirm missing details are readable and results have no product links or selection actions.
+5. Open a result by mouse and keyboard; confirm its details and use Back to results to return.
 
-Product selection, dashboard navigation, and connecting reviews/analysis are separate tasks.
+Product selection and dashboard navigation are described in [the dashboard guide](PRODUCT-DASHBOARD.md). Connecting reviews/analysis remains separate work.

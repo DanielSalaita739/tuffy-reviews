@@ -667,3 +667,21 @@ button:focus-visible {
 
   color: #526176;
 }
+
+/* Selected product uses the existing Product section and card layout. */
+[hidden] { display: none !important; }
+
+.open-product {
+  background: transparent;
+  color: #174e87;
+  padding: 0;
+  text-align: left;
+  font-weight: 700;
+  text-decoration: underline;
+  overflow-wrap: anywhere;
+}
+
+#selected-product-heading { margin-bottom: 8px; overflow-wrap: anywhere; }
+#product-detail-status { color: #526176; }
+#selected-product-context { overflow-wrap: anywhere; margin-top: 0; }
+.search-result-card > div { min-width: 0; }
