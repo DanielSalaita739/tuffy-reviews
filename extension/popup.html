@@ -51,10 +51,10 @@
   <main>
     <p id="selected-product-context" class="muted" hidden></p>
 
-    <!-- ===================================================== -->
-    <!-- PRODUCT TAB -->
-    <!-- Keeps teammate's product search functionality -->
-    <!-- ===================================================== -->
+
+    <!-- =====================================================
+         PRODUCT TAB
+         ===================================================== -->
 
     <section id="product-section" class="dashboard-section active">
 
@@ -74,15 +74,17 @@
             Product name or link
           </label>
 
-          <input id="search-query" name="query" type="text" placeholder="e.g. Example Product or a saved product URL"
-            aria-describedby="search-help" autocomplete="off">
+          <input
+            id="search-query"
+            name="query"
+            type="text"
+            placeholder="e.g. Example Product or a saved product URL"
+            aria-describedby="search-help"
+            autocomplete="off"
+          >
 
           <p id="search-help">
-<<<<<<< HEAD
-            Search the local Sprint 2 sample catalog by product name or product link.
-=======
-            Search products saved in the database. Try Example Product or its saved link.
->>>>>>> main
+            Search products saved in the database by product name or saved product link.
           </p>
 
           <button id="search-button" type="submit">
@@ -102,44 +104,86 @@
             Your search results will appear here.
           </p>
 
-          <button id="search-retry" type="button" hidden>Retry search</button>
+          <button id="search-retry" type="button" hidden>
+            Retry search
+          </button>
+
           <ul id="search-results-list" aria-busy="false"></ul>
 
         </section>
 
       </section>
 
-      <section id="selected-product" aria-labelledby="selected-product-heading" hidden>
-        <button id="back-to-results" class="secondary-button" type="button">Back to results</button>
-        <h2 id="selected-product-heading" tabindex="-1">Product details</h2>
-        <p id="product-detail-status" role="status" aria-live="polite"></p>
-        <button id="product-detail-retry" type="button" hidden>Retry product</button>
-        <div id="product-detail-content" aria-busy="false"></div>
+
+      <section
+        id="selected-product"
+        aria-labelledby="selected-product-heading"
+        hidden
+      >
+
+        <button
+          id="back-to-results"
+          class="secondary-button"
+          type="button"
+        >
+          Back to results
+        </button>
+
+        <h2 id="selected-product-heading" tabindex="-1">
+          Product details
+        </h2>
+
+        <p
+          id="product-detail-status"
+          role="status"
+          aria-live="polite"
+        ></p>
+
+        <button
+          id="product-detail-retry"
+          type="button"
+          hidden
+        >
+          Retry product
+        </button>
+
+        <div
+          id="product-detail-content"
+          aria-busy="false"
+        ></div>
+
       </section>
 
     </section>
 
 
-    <!-- ===================================================== -->
-    <!-- REVIEWS TAB -->
-    <!-- Reuses teammate's review summary + pros/cons -->
-    <!-- ===================================================== -->
+    <!-- =====================================================
+         REVIEWS TAB
+         ===================================================== -->
 
     <section id="reviews-section" class="dashboard-section">
-      <p class="review-preview-label muted">Sample review preview — not linked to a selected product.</p>
+
+      <p class="review-preview-label muted">
+        Sample review preview — not linked to a selected product.
+      </p>
 
       <div class="section-heading">
+
         <h2>Reviews</h2>
+
         <p>
           Review summaries and common customer feedback.
         </p>
+
       </div>
 
 
       <!-- Loading -->
       <div id="reviews-loading" class="card" hidden>
 
-        <p>Loading review information...</p>
+        <p>
+          Loading review information...
+        </p>
 
       </div>
 
@@ -155,7 +199,9 @@
 
           <div class="review-summary">
 
-            <h3>Review Summary</h3>
+            <h3>
+              Review Summary
+            </h3>
 
             <p id="review-summary-text">
               Review information will appear here.
@@ -202,13 +248,15 @@
     </section>
 
 
-    <!-- ===================================================== -->
-    <!-- ANALYSIS TAB -->
-    <!-- Keeps teammate's trust score / warning functionality -->
-    <!-- ===================================================== -->
+    <!-- =====================================================
+         ANALYSIS TAB
+         ===================================================== -->
 
     <section id="analysis-section" class="dashboard-section">
-      <p class="review-preview-label muted">Sample analysis preview — not linked to a selected product.</p>
+
+      <p class="review-preview-label muted">
+        Sample analysis preview — not linked to a selected product.
+      </p>
 
       <div class="section-heading">
 
@@ -224,7 +272,9 @@
       <!-- Loading -->
       <div id="loading-state" class="card" hidden>
 
-        <p>Analyzing reviews...</p>
+        <p>
+          Analyzing reviews...
+        </p>
 
       </div>
 
@@ -246,6 +296,7 @@
           <div class="trust-header">
 
             <div>
+
               <span class="card-label">
                 TRUST SCORE
               </span>
@@ -253,6 +304,7 @@
               <h3>
                 Review Reliability
               </h3>
+
             </div>
 
             <span id="trust-score" class="trust-badge">
@@ -262,8 +314,7 @@
           </div>
 
 
-          <div id="review-warning" class="warning" hidden>
-          </div>
+          <div id="review-warning" class="warning" hidden></div>
 
         </div>
 
@@ -296,10 +347,9 @@
     </section>
 
 
-    <!-- ===================================================== -->
-    <!-- PRICING TAB -->
-    <!-- Sprint 2 price dashboard -->
-    <!-- ===================================================== -->
+    <!-- =====================================================
+         PRICING TAB
+         ===================================================== -->
 
     <section id="pricing-section" class="dashboard-section">
 
@@ -346,7 +396,9 @@
 
       <div class="card">
 
-        <h3>Price History</h3>
+        <h3>
+          Price History
+        </h3>
 
         <div id="price-history" class="price-placeholder">
 
@@ -363,6 +415,7 @@
     </section>
 
 
+    <!-- SYSTEM STATUS -->
     <section class="system-status">
 
       <div>
@@ -377,7 +430,11 @@
 
       </div>
 
-      <button id="check" class="secondary-button" type="button">
+      <button
+        id="check"
+        class="secondary-button"
+        type="button"
+      >
         Check
       </button>
 

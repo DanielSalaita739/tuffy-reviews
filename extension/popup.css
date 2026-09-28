@@ -420,6 +420,90 @@ button:focus-visible {
 }
 
 
+.search-result-details {
+  min-width: 0;
+  flex: 1;
+}
+
+
+.search-result-card > div {
+  min-width: 0;
+}
+
+
+.open-product {
+  background: transparent;
+  color: #174e87;
+
+  padding: 0;
+
+  text-align: left;
+
+  font-weight: 700;
+
+  text-decoration: underline;
+
+  overflow-wrap: anywhere;
+}
+
+
+/* =========================================================
+   SELECTED PRODUCT
+   ========================================================= */
+
+[hidden] {
+  display: none !important;
+}
+
+
+#selected-product-heading {
+  margin-bottom: 8px;
+
+  overflow-wrap: anywhere;
+}
+
+
+#product-detail-status {
+  color: #526176;
+}
+
+
+#selected-product-context {
+  overflow-wrap: anywhere;
+
+  margin-top: 0;
+}
+
+
+.product-detail-card {
+  display: flex;
+
+  gap: 12px;
+
+  margin-top: 12px;
+
+  padding: 12px;
+
+  border: 1px solid #dce3ec;
+  border-radius: 7px;
+
+  background: #f8fafc;
+
+  overflow-wrap: anywhere;
+}
+
+
+.product-detail-card img,
+.product-detail-card .search-image-placeholder {
+  flex: 0 0 56px;
+
+  width: 56px;
+  height: 56px;
+
+  object-fit: contain;
+}
+
+
 /* =========================================================
    REVIEWS
    ========================================================= */
@@ -569,7 +653,9 @@ button:focus-visible {
 
   background: #dfe6ef;
 
-  animation: loading-pulse 1.2s ease-in-out infinite;
+  animation:
+    loading-pulse 1.2s
+    ease-in-out infinite;
 }
 
 
@@ -640,6 +726,22 @@ button:focus-visible {
 }
 
 
+#price-history-list {
+  width: 100%;
+
+  margin: 0;
+
+  padding-left: 20px;
+
+  text-align: left;
+}
+
+
+#price-history-list li {
+  margin: 6px 0;
+}
+
+
 /* =========================================================
    SYSTEM STATUS
    ========================================================= */
@@ -667,61 +769,3 @@ button:focus-visible {
 
   color: #526176;
 }
-
-<<<<<<< HEAD
-/* =========================================================
-   SPRINT 2 PRODUCT SELECTION + INSIGHTS
-   ========================================================= */
-
-.search-result-row {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-
-.search-result-row img {
-  flex: 0 0 auto;
-  border: 1px solid #dce3ec;
-  border-radius: 7px;
-  background: white;
-}
-
-.search-result-details {
-  min-width: 0;
-  flex: 1;
-}
-
-.select-product {
-  width: 100%;
-  margin-top: 10px;
-}
-
-#price-history-list {
-  width: 100%;
-  margin: 0;
-  padding-left: 20px;
-  text-align: left;
-}
-
-#price-history-list li {
-  margin: 6px 0;
-}
-=======
-/* Selected product uses the existing Product section and card layout. */
-[hidden] { display: none !important; }
-
-.open-product {
-  background: transparent;
-  color: #174e87;
-  padding: 0;
-  text-align: left;
-  font-weight: 700;
-  text-decoration: underline;
-  overflow-wrap: anywhere;
-}
-
-#selected-product-heading { margin-bottom: 8px; overflow-wrap: anywhere; }
-#product-detail-status { color: #526176; }
-#selected-product-context { overflow-wrap: anywhere; margin-top: 0; }
-.search-result-card > div { min-width: 0; }
->>>>>>> main
