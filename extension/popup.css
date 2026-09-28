@@ -668,6 +668,45 @@ button:focus-visible {
   color: #526176;
 }
 
+<<<<<<< HEAD
+/* =========================================================
+   SPRINT 2 PRODUCT SELECTION + INSIGHTS
+   ========================================================= */
+
+.search-result-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.search-result-row img {
+  flex: 0 0 auto;
+  border: 1px solid #dce3ec;
+  border-radius: 7px;
+  background: white;
+}
+
+.search-result-details {
+  min-width: 0;
+  flex: 1;
+}
+
+.select-product {
+  width: 100%;
+  margin-top: 10px;
+}
+
+#price-history-list {
+  width: 100%;
+  margin: 0;
+  padding-left: 20px;
+  text-align: left;
+}
+
+#price-history-list li {
+  margin: 6px 0;
+}
+=======
 /* Selected product uses the existing Product section and card layout. */
 [hidden] { display: none !important; }
 
@@ -685,3 +724,4 @@ button:focus-visible {
 #product-detail-status { color: #526176; }
 #selected-product-context { overflow-wrap: anywhere; margin-top: 0; }
 .search-result-card > div { min-width: 0; }
+>>>>>>> main

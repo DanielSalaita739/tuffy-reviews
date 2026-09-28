@@ -16,7 +16,7 @@
   <!-- HEADER -->
   <header>
     <div>
-      <span class="eyebrow">SPRINT 1 · DASHBOARD FOUNDATION</span>
+      <span class="eyebrow">SPRINT 2 · PRODUCT INSIGHTS DASHBOARD</span>
       <h1>TuffyReviews</h1>
     </div>
 
@@ -78,7 +78,11 @@
             aria-describedby="search-help" autocomplete="off">
 
           <p id="search-help">
+<<<<<<< HEAD
+            Search the local Sprint 2 sample catalog by product name or product link.
+=======
             Search products saved in the database. Try Example Product or its saved link.
+>>>>>>> main
           </p>
 
           <button id="search-button" type="submit">
@@ -294,7 +298,7 @@
 
     <!-- ===================================================== -->
     <!-- PRICING TAB -->
-    <!-- Your Sprint 1 placeholder / dashboard foundation -->
+    <!-- Sprint 2 price dashboard -->
     <!-- ===================================================== -->
 
     <section id="pricing-section" class="dashboard-section">
@@ -344,11 +348,13 @@
 
         <h3>Price History</h3>
 
-        <div class="price-placeholder">
+        <div id="price-history" class="price-placeholder">
 
-          <p>
-            Price history will appear here once tracking is connected.
+          <p id="price-history-empty">
+            Search for and select a product to view sample price history.
           </p>
+
+          <ul id="price-history-list" hidden></ul>
 
         </div>
 
