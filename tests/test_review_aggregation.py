@@ -1,50 +1,63 @@
-from review_aggregation import remove_duplicates, collect_reviews, normalize_reviews
+from review_aggregation import (
+    aggregate_reviews,
+    collect_reviews,
+    normalize_reviews,
+    remove_duplicates,
+)
+
 
 def test_remove_duplicates():
     reviews = [
         {
             "review_id": 1,
             "source": "Amazon",
-            "review_text": "Great Product!"
+            "review_text": "Great Product!",
         },
         {
             "review_id": 2,
             "source": "Walmart",
-            "review_text": "It's okay"
+            "review_text": "It's okay",
         },
         {
             "review_id": 3,
             "source": "Amazon",
-            "review_text": "Great product!"
+            "review_text": "Great product!",
         },
     ]
 
     result = remove_duplicates(reviews)
+
     assert len(result) == 2
     assert result[0]["review_text"] == "Great Product!"
     assert result[1]["review_text"] == "It's okay"
 
+
 def test_missing_source_does_not_crash():
     reviews_by_source = {
-        "Target" : None,
+        "Target": None,
     }
 
-    result = collect_reviews(reviews_by_source, "12345")
+    result = collect_reviews(
+        reviews_by_source,
+        "12345",
+    )
+
     assert result == []
+
 
 def test_walmart_normalization():
     review = {
         "rating": 4,
         "headline": "Pretty good",
         "reviewText": "Good product.",
-        "reviewDate": "2023-05-20"
+        "reviewDate": "2023-05-20",
     }
 
     result = normalize_reviews(
         review,
         "Walmart",
         "12345",
-        1
+        1,
     )
 
     assert result["source"] == "Walmart"
@@ -52,19 +65,20 @@ def test_walmart_normalization():
     assert result["review_text"] == "Good product."
     assert result["review_id"] == "12345_Walmart_1"
 
+
 def test_amazon_normalization():
     review = {
         "stars": 5,
         "title": "Great product!",
         "body": "Works perfectly.",
-        "date": "2023-07-01"
+        "date": "2023-07-01",
     }
 
     result = normalize_reviews(
         review,
         "Amazon",
         "12345",
-        1
+        1,
     )
 
     assert result["source"] == "Amazon"
@@ -72,3 +86,88 @@ def test_amazon_normalization():
     assert result["review_text"] == "Works perfectly."
     assert result["review_id"] == "12345_Amazon_1"
 
+
+def test_unknown_source_returns_none():
+    review = {
+        "rating": 5,
+        "text": "Good review.",
+    }
+
+    result = normalize_reviews(
+        review,
+        "Target",
+        "12345",
+        1,
+    )
+
+    assert result is None
+
+
+def test_aggregate_reviews():
+    reviews = [
+        {
+            "review_id": "1",
+            "review_rating": 5,
+        },
+        {
+            "review_id": "2",
+            "review_rating": 3,
+        },
+        {
+            "review_id": "3",
+            "review_rating": 4,
+        },
+        {
+            "review_id": "4",
+            "review_rating": 2,
+        },
+    ]
+
+    result = aggregate_reviews(reviews)
+
+    assert result["total_reviews"] == 4
+    assert result["average_rating"] == 3.5
+
+    assert result["rating_distribution"] == {
+        "5_star": 1,
+        "4_star": 1,
+        "3_star": 1,
+        "2_star": 1,
+        "1_star": 0,
+    }
+
+
+def test_collect_reviews_multiple_sources():
+    reviews_by_source = {
+        "Amazon": [
+            {
+                "stars": 5,
+                "title": "Great",
+                "body": "Excellent product.",
+                "date": "2023-07-01",
+            },
+        ],
+        "Walmart": [
+            {
+                "rating": 4,
+                "headline": "Good",
+                "reviewText": "Pretty good product.",
+                "reviewDate": "2023-05-20",
+            },
+        ],
+    }
+
+    result = collect_reviews(
+        reviews_by_source,
+        "12345",
+    )
+
+    assert len(result) == 2
+
+    assert result[0]["source"] == "Amazon"
+    assert result[0]["review_rating"] == 5
+    assert result[0]["review_text"] == "Excellent product."
+
+    assert result[1]["source"] == "Walmart"
+    assert result[1]["review_rating"] == 4
+    assert result[1]["review_text"] == "Pretty good product."

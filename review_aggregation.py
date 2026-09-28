@@ -3,14 +3,12 @@ print("Tuffy Review Aggregation System")
 reviews_by_source = {
     "Amazon": [
         {
-            "review ID": 12345,
             "stars": 5,
             "title": "Great product!",
             "body": "I love this product. It works perfectly.",
             "date": "2023-07-01",
         },
         {
-            "review ID": 67890,
             "stars": 3,
             "title": "It's okay",
             "body": "The product is decent, but I've seen better.",
@@ -19,47 +17,40 @@ reviews_by_source = {
     ],
     "Walmart": [
         {
-            "review ID": 54321,
             "rating": 4,
             "headline": "Pretty good",
             "reviewText": "I like this product, but it has some flaws.",
             "reviewDate": "2023-05-20",
         },
         {
-            "review ID": 98765,
             "rating": 2,
             "headline": "Not great",
             "reviewText": "I expected more from this product.",
             "reviewDate": "2023-06-15",
         },
     ],
-    "Target": None # [
-       # {
-            #"review_id": 12345
-            #"rating": 5,
-            #"headline": "Great product!",
-            #"reviewText": "I love this product. It works perfectly",
-            #"reviewDate": "2023-07-03",
-        #}
-    #]
+    "Target": None  # Simulating a source with no reviews
 }
 
-def normalize_reviews(review, source, product_id, review_number):
+def normalize_reviews(review, source, product_id, index):
+    review_id = f"{product_id}_{source}_{index}"
+
     if source == "Amazon":
         return {
-            "review_id": f"{product_id}_{source}_{review_number}",
+            "review_id": review_id,
             "product_id": product_id,
             "source": source,
-            "review_text": review["body"],
+            "review_text": review["body"].strip(),
             "review_date": review["date"],
             "review_rating": review["stars"],
         }
+
     elif source == "Walmart":
         return {
-            "review_id": f"{product_id}_{source}_{review_number}",
+            "review_id": review_id,
             "product_id": product_id,
             "source": source,
-            "review_text": review["reviewText"],
+            "review_text": review["reviewText"].strip(),
             "review_date": review["reviewDate"],
             "review_rating": review["rating"],
         }
@@ -84,10 +75,6 @@ def remove_duplicates(reviews):
     seen_reviews = set()
 
     for review in reviews:
-
-        if review is None:
-            continue
-
         text = review["review_text"].strip().lower()
 
         if text in seen_reviews:
@@ -102,15 +89,61 @@ def remove_duplicates(reviews):
 
     return unique_reviews
 
+def aggregate_reviews(reviews):
+    #Calculate overall review statistics
+    #Returns: average_rating, total_reviews, rating distribution
+
+    total_reviews = len(reviews)
+    rating_distribution = {
+        "5_star": 0,
+        "4_star": 0,
+        "3_star": 0,
+        "2_star": 0,
+        "1_star": 0,
+    }
+
+    if total_reviews == 0:
+        return {
+            "average_rating": 0,
+            "total_reviews": 0,
+            "rating_distribution": rating_distribution
+        }
+    
+    rating_total = 0
+    for review in reviews:
+        rating = review["review_rating"]
+        rating_total += rating
+        rating_key = f"{rating}_star"
+
+        if rating_key in rating_distribution:
+            rating_distribution[rating_key] += 1
+
+    average_rating = rating_total / total_reviews
+
+    return {
+        "average_rating": round(average_rating, 2),
+        "total_reviews": total_reviews,
+        "rating_distribution": rating_distribution
+    }
+
 if __name__ == "__main__":
-    collected_reviews = collect_reviews(
-        reviews_by_source,
-        product_id="12345"
-    )
-
+    collected_reviews = collect_reviews(reviews_by_source, product_id="12345")
     cleaned_reviews = remove_duplicates(collected_reviews)
-
+    aggregation = aggregate_reviews(cleaned_reviews)
     print("\nFINAL REVIEWS:")
-
     for review in cleaned_reviews:
-        print(review)
+        print("-" * 40)
+        print(f"Review ID: {review['review_id']}")
+        print(f"Product ID: {review['product_id']}")
+        print(f"Source: {review['source']}")
+        print(f"Review Text: {review['review_text']}")
+        print(f"Review Date: {review['review_date']}")
+        print(f"Review Rating: {review['review_rating']}") 
+    
+    print("\nAGGREGATED REVIEWS:")
+    print(f"Average Rating: {aggregation['average_rating']}")
+    print(f"Total Reviews: {aggregation['total_reviews']}")
+    print(
+        f"Rating Distribution: "
+        f"{aggregation['rating_distribution']}"
+    )
