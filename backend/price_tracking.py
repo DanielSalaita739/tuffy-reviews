@@ -147,7 +147,13 @@ def process_price_observation(
 ) -> bool:
     validate_price_observation(observation)
 
-    records = get_price_records(db, observation.product_id)
+    records = get_price_records(
+        db,
+        observation.product_id,
+    )
+
+    if is_duplicate_observation(observation, records):
+        return False
 
     if not has_price_changed(observation, records):
         return False
@@ -164,3 +170,17 @@ def process_price_observation(
     save_price_record(db, record)
 
     return True
+
+
+def is_duplicate_observation(
+    observation: PriceObservation,
+    records: list[PriceRecord],
+) -> bool:
+    return any(
+        record.product_id == observation.product_id
+        and record.retailer_id == observation.retailer_id
+        and record.price == observation.price
+        and record.currency == observation.currency
+        and record.captured_at == observation.captured_at
+        for record in records
+    )
