@@ -1,41 +1,68 @@
-# Sample product search
+# Database product search
 
-Search is local to the extension for this implementation. The API/SQLite health check is separate; product search is not connected to the backend yet.
+The extension sends `GET /api/products?q=...` to the local FastAPI server. The server reads SQLite and returns a JSON array. The popup no longer searches its built-in sample catalog or falls back to it when the API is offline. Click a result’s name (or focus it and press Enter/Space) to open its [product dashboard](PRODUCT-DASHBOARD.md).
 
-Try `headphones` for two results, `wireless headphones` for one, or `keyboard` for an example with missing price and rating. Search ignores name case and extra spaces. All search words must match the product name or brand.
+## Try it
 
-Try `https://example.com/products/wireless-headphones` for URL matching. Tracking query parameters, fragments, www, and trailing slashes are ignored. These are fictional demo URLs; no website is fetched. Unknown links return no matches.
+From the repository root with the virtual environment activated:
 
-Results display a sample illustration, name, retailer, price, and rating. They are plain list items, with no links, click actions, or product detail navigation. All catalog values are explicitly labeled as sample data.
+```sh
+python -m backend.seed_product
+python -m uvicorn backend.main:app --reload --host 127.0.0.1 --port 8000
+```
 
-The catalog and lookup logic live in `extension/product-search.mjs`. Future backend integration can replace the local lookup with the agreed API request. Existing teammate sections are unchanged.
+Reload the unpacked extension and open its popup. Search `Example Product`, `demo`, or `https://example.com/products/example-product`. The shared sample has ID `P12345`, an illustration and retailer, but no agreed price or rating; those display as unavailable. Other records already saved in your local database can also appear.
+
+Name matching ignores case and extra spaces. Every search word must occur in the product name or brand. Matching currently scans the small local catalog; indexing and pagination can be added when the catalog grows.
+
+Links match stored URLs only. HTTP/HTTPS, a leading `www.`, trailing slashes, fragments, and tracking parameters (`utm_*`, `ref`, `tag`) are normalized. Other query parameters are preserved because they may identify different products. URL paths remain case-sensitive and nondefault ports must match. No retailer website is fetched and unknown links return no results.
+
+## API response
+
+`GET /api/products?q=Example%20Product` returns:
+
+```json
+[{
+  "productId": "P12345",
+  "productName": "Example Product",
+  "brand": "Demo Brand",
+  "retailer": "Example Store",
+  "productUrl": "https://example.com/products/example-product",
+  "image": "images/headphones.svg",
+  "price": null,
+  "currency": null,
+  "rating": null,
+  "isDemo": true
+}]
+```
+
+Optional information remains `null`. Images may use an extension-relative path or HTTPS URL. Missing/broken images show a placeholder. A price needs a currency to be formatted; otherwise the popup shows “Price unavailable.” Demo records are labeled “Sample product.”
+
+- `200` with an empty array means no matching stored product.
+- `400` means missing, empty, overlong (more than 500 characters), or invalid input.
+- `503` means SQLite could not be read.
+- The popup reports connection failures/timeouts and offers **Retry search**. Invalid input can be corrected and resubmitted.
+- Editing or resubmitting a query prevents an older response from replacing the current results.
 
 ## Automated search tests
 
-From the repository root, run:
-
 ```sh
+python -m pytest backend/tests/test_product_search.py -v
 npm run test:search
 ```
 
-Requires Node.js with its built-in test runner (available in Node 18.12.1, which was used to verify these tests) and npm. No npm install or additional packages are needed. `npm test` runs the same suite.
+The Python tests exercise the real API with isolated temporary SQLite databases: matching names/URLs, returned fields, unavailable details, no matches, invalid input, changed records, restart, database failures and recovery. They do not modify the development database.
 
-Tests use a fixed catalog and import the actual `searchProducts` function. They cover names, IDs returned, case/spacing, multiple matches, no matches, empty/invalid/overlong input, supported URL variations, different URLs, missing optional information, and repeated searches.
+The Node tests cover the earlier standalone sample-search module (retained for compatibility) and the selected-product state used by the dashboard. The old sample-search module is no longer imported by the popup; database integration is covered by the Python API tests.
 
-A passing run lists passing tests and exits with code 0. Failed assertions identify the failing test and exit with a nonzero code. This makes the command usable in a future shared CI workflow.
+The shared `.github/workflows/ci.yml` runs all Python tests under **Backend Tests**, plus the existing **Product Search Tests** and **Review Intelligence Tests** jobs. It runs for pull requests to `main` and pushes to `main`. New backend search tests are discovered automatically when this change is published.
 
-These tests check the local search logic. They do not test the browser layout, API, database, or dashboard navigation. The GitHub workflow below runs the same suite automatically.
+## Manual extension check
 
-## Automatic GitHub checks
+1. Search the sample by name and saved URL; confirm the same product and available details.
+2. Search an unknown name; confirm no results. Submit an empty search or invalid URL; confirm a clear message.
+3. Stop the local API and search; confirm an error and Retry button. Restart the API and retry.
+4. Submit another query during a slow request; confirm old results do not replace it.
+5. Open a result by mouse and keyboard; confirm its details and use Back to results to return.
 
-`.github/workflows/product-search.yml` runs **Product Search Tests** for every pull request targeting `main` (when opened, updated, or reopened) and every push to `main`, including merges. There are no file filters, so unrelated changes still receive a clear search-test result.
-
-The workflow uses Node.js 24 on a GitHub-hosted Linux runner. It runs `npm run test:search` directly, without installing packages or starting the backend. A failed test makes the job fail; the summary step does not hide that failure. Setup failures also fail the job.
-
-To view results, open the pull request's **Checks** tab, or open **Actions → Product Search CI**. Select **Product Search Tests**, then **Run product search tests** for individual results. The run summary records the test-step outcome and tested commit. On pull requests, GitHub tests the proposed merge with the target branch.
-
-This workflow is separate from the Python workflow being developed by a teammate in `feature/review-ci-tests`, so both can run without editing the same workflow file. It covers search testing only; build packaging and build versioning remain shared team work.
-
-The check reports failures but does not itself block the Merge button. A repository administrator can make **Product Search Tests** required in the protection rules for `main` after the check has run. Repository protection settings are not changed by this work.
-
-References: [GitHub Actions events](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows), [Node.js setup action](https://github.com/actions/setup-node).
+Product selection and dashboard navigation are described in [the dashboard guide](PRODUCT-DASHBOARD.md). Connecting reviews/analysis remains separate work.

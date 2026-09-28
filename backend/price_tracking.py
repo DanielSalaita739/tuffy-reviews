@@ -1,5 +1,6 @@
 from dataclasses import dataclass
 from datetime import datetime
+from uuid import uuid4
 
 
 @dataclass
@@ -115,5 +116,51 @@ def validate_price_observation(observation: PriceObservation) -> bool:
 
     if not isinstance(observation.captured_at, datetime):
         raise ValueError("captured_at must be a datetime")
+
+    return True
+
+
+def has_price_changed(
+    observation: PriceObservation,
+    records: list[PriceRecord],
+) -> bool:
+    retailer_records = [
+        record
+        for record in records
+        if record.retailer_id == observation.retailer_id
+    ]
+
+    if not retailer_records:
+        return True
+
+    latest_record = max(
+        retailer_records,
+        key=lambda record: record.captured_at,
+    )
+
+    return observation.price != latest_record.price
+
+
+def process_price_observation(
+    db,
+    observation: PriceObservation,
+) -> bool:
+    validate_price_observation(observation)
+
+    records = get_price_records(db, observation.product_id)
+
+    if not has_price_changed(observation, records):
+        return False
+
+    record = PriceRecord(
+        id=str(uuid4()),
+        product_id=observation.product_id,
+        retailer_id=observation.retailer_id,
+        price=observation.price,
+        currency=observation.currency,
+        captured_at=observation.captured_at,
+    )
+
+    save_price_record(db, record)
 
     return True

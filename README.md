@@ -1,8 +1,8 @@
-# TuffyReviews — Sprint 1 setup
+# TuffyReviews
 
-Infrastructure only: **Extension → FastAPI → SQLite**. The popup checks connectivity through `GET /health`, which queries SQLite before reporting success.
+**Extension → FastAPI → SQLite**. The popup checks connectivity through `GET /health`, which queries SQLite before reporting success.
 
-Search, product screens, and review analysis are not implemented. The proposed analysis JSON is saved in `contracts/analysis.example.json` as a reference for future team work.
+The search form retrieves stored products by name or saved URL. Select a result to open its basic information in the existing dashboard. Connecting the selected product to reviews/analysis is separate work. The proposed analysis JSON is saved in `contracts/analysis.example.json`.
 
 ## Start the API
 
@@ -21,6 +21,12 @@ Keep the terminal running. Visit http://127.0.0.1:8000/health to check connectiv
 
 Startup creates `backend/data/tuffy.sqlite3` with the starter tables if needed. No sample records are inserted. Existing records are preserved. Each teammate runs their own local database; the database and virtual environment are ignored by Git.
 
+## Add the shared sample product
+
+With the virtual environment activated, run `python -m backend.seed_product` from the repository root. This stores the proposed shared sample **Example Product / P12345** in SQLite and safely adds missing image/rating columns to older databases. Repeating the command does not create a duplicate or overwrite existing non-null product details.
+
+See [product information](docs/PRODUCT-INFORMATION.md) for the field definitions, missing-value rules, and team confirmation needed for the shared product choice. See [database search](docs/PRODUCT-SEARCH.md) for the API contract and matching rules.
+
 ## Load the extension
 
 1. Open `chrome://extensions`.
@@ -29,25 +35,25 @@ Startup creates `backend/data/tuffy.sqlite3` with the starter tables if needed. 
 4. Open TuffyReviews from the Extensions menu.
 5. Confirm **Extension, API, and database connected.**
 
-The only control is **Check connection**. After editing extension files, reload its card and reopen the popup.
+Search **Example Product** or its saved URL to see the database result. Click its name to open product details, then use **Back to results** to return. See [product dashboard](docs/PRODUCT-DASHBOARD.md). Keep the API running. After editing extension files, reload its card and reopen the popup.
 
 ## Files
 
 | Location | Purpose |
 | --- | --- |
-| `extension/` | Connection-check popup and API request helper |
-| `backend/main.py` | API startup and health endpoint |
+| `extension/` | Dashboard, database search form, and API request helper |
+| `backend/main.py` | API startup, health, and product search endpoints |
 | `backend/database.py` | SQLite connection and schema initialization |
 | `backend/schema.sql` | Starter product and analysis tables |
 | `contracts/analysis.example.json` | Proposed JSON for later implementation |
-| `backend/tests/` | Setup and connectivity tests |
+| `backend/tests/` | Setup, connectivity, product information, and search tests |
 | `docs/TEAM.md` | Team setup notes |
 
 ## Automated Product Search Tests
 
-Run `npm run test:search` from the repository root. Node.js and npm are required; no package installation, browser, backend, or database is needed. See [search test instructions](docs/PRODUCT-SEARCH.md#automated-search-tests) for coverage and pass/fail behavior.
+Run `python -m pytest backend/tests/test_product_search.py -v` to test the real search API with temporary SQLite databases. `npm run test:search` runs the retained standalone sample-search tests and the dashboard selection-state tests. See [search test instructions](docs/PRODUCT-SEARCH.md#automated-search-tests) for details.
 
-GitHub also runs these tests on pull requests to `main` and on pushes to `main`. Find the **Product Search Tests** result in the pull request's **Checks** tab or the **Product Search CI** workflow under **Actions**.
+The shared **Tuffy Reviews CI** workflow runs the new search API tests under **Backend Tests**, alongside **Product Search Tests** and **Review Intelligence Tests**, on pull requests and pushes to `main`.
 
 ## Verify
 
