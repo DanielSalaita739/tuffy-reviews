@@ -10,6 +10,7 @@ from backend.price_tracking import (
     average_price,
     validate_price_observation,
     has_price_changed,
+    is_duplicate_observation,
     process_price_observation,
     get_price_records,
     save_price_record,
@@ -430,3 +431,100 @@ def test_invalid_observation_is_not_saved(db):
     records = get_price_records(db, "P12345")
 
     assert len(records) == 0
+
+
+def test_exact_duplicate_observation():
+    records = [
+        PriceRecord(
+            id="PR001",
+            product_id="P12345",
+            retailer_id="R001",
+            price=349.99,
+            currency="USD",
+            captured_at=datetime(2026, 9, 28),
+        )
+    ]
+
+    observation = PriceObservation(
+        product_id="P12345",
+        retailer_id="R001",
+        price=349.99,
+        currency="USD",
+        captured_at=datetime(2026, 9, 28),
+    )
+
+    assert is_duplicate_observation(observation, records) is True
+
+
+def test_same_price_different_timestamp_is_not_duplicate():
+    records = [
+        PriceRecord(
+            id="PR001",
+            product_id="P12345",
+            retailer_id="R001",
+            price=349.99,
+            currency="USD",
+            captured_at=datetime(2026, 9, 27),
+        )
+    ]
+
+    observation = PriceObservation(
+        product_id="P12345",
+        retailer_id="R001",
+        price=349.99,
+        currency="USD",
+        captured_at=datetime(2026, 9, 28),
+    )
+
+    assert is_duplicate_observation(observation, records) is False
+
+
+def test_different_retailer_is_not_duplicate():
+    records = [
+        PriceRecord(
+            id="PR001",
+            product_id="P12345",
+            retailer_id="R001",
+            price=349.99,
+            currency="USD",
+            captured_at=datetime(2026, 9, 28),
+        )
+    ]
+
+    observation = PriceObservation(
+        product_id="P12345",
+        retailer_id="R002",
+        price=349.99,
+        currency="USD",
+        captured_at=datetime(2026, 9, 28),
+    )
+
+    assert is_duplicate_observation(observation, records) is False
+
+
+def test_exact_duplicate_observation_is_not_saved(db):
+    existing_record = PriceRecord(
+        id="PR001",
+        product_id="P12345",
+        retailer_id="R001",
+        price=349.99,
+        currency="USD",
+        captured_at=datetime(2026, 9, 28),
+    )
+
+    save_price_record(db, existing_record)
+
+    observation = PriceObservation(
+        product_id="P12345",
+        retailer_id="R001",
+        price=349.99,
+        currency="USD",
+        captured_at=datetime(2026, 9, 28),
+    )
+
+    result = process_price_observation(db, observation)
+
+    records = get_price_records(db, "P12345")
+
+    assert result is False
+    assert len(records) == 1
