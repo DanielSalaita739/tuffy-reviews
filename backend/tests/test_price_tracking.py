@@ -1,4 +1,5 @@
 from datetime import datetime
+import sqlite3
 
 from backend.price_tracking import (
     PriceRecord,
@@ -9,9 +10,34 @@ from backend.price_tracking import (
     average_price,
     validate_price_observation,
     has_price_changed,
+    process_price_observation,
+    get_price_records,
+    save_price_record,
 )
 
 import pytest
+
+@pytest.fixture
+def db():
+    connection = sqlite3.connect(":memory:")
+    connection.row_factory = sqlite3.Row
+
+    connection.execute(
+        """
+        CREATE TABLE price_records (
+            id TEXT PRIMARY KEY,
+            product_id TEXT NOT NULL,
+            retailer_id TEXT NOT NULL,
+            price REAL NOT NULL,
+            currency TEXT NOT NULL,
+            captured_at TEXT NOT NULL
+        )
+        """
+    )
+
+    yield connection
+
+    connection.close()
 
 def test_price_statistics():
     records = [
@@ -278,3 +304,129 @@ def test_price_change_uses_latest_record():
     )
 
     assert has_price_changed(observation, records) is False
+
+def test_process_new_price_observation(db):
+    observation = PriceObservation(
+        product_id="P12345",
+        retailer_id="R001",
+        price=349.99,
+        currency="USD",
+        captured_at=datetime(2026, 9, 28),
+    )
+
+    result = process_price_observation(db, observation)
+
+    records = get_price_records(db, "P12345")
+
+    assert result is True
+    assert len(records) == 1
+    assert records[0].product_id == "P12345"
+    assert records[0].retailer_id == "R001"
+    assert records[0].price == 349.99
+    assert records[0].currency == "USD"
+
+def test_process_unchanged_price_does_not_save(db):
+    existing_record = PriceRecord(
+        id="PR001",
+        product_id="P12345",
+        retailer_id="R001",
+        price=349.99,
+        currency="USD",
+        captured_at=datetime(2026, 9, 27),
+    )
+
+    save_price_record(db, existing_record)
+
+    observation = PriceObservation(
+        product_id="P12345",
+        retailer_id="R001",
+        price=349.99,
+        currency="USD",
+        captured_at=datetime(2026, 9, 28),
+    )
+
+    result = process_price_observation(db, observation)
+
+    records = get_price_records(db, "P12345")
+
+    assert result is False
+    assert len(records) == 1
+
+
+def test_process_changed_price_saves_new_record(db):
+    existing_record = PriceRecord(
+        id="PR001",
+        product_id="P12345",
+        retailer_id="R001",
+        price=349.99,
+        currency="USD",
+        captured_at=datetime(2026, 9, 27),
+    )
+
+    save_price_record(db, existing_record)
+
+    observation = PriceObservation(
+        product_id="P12345",
+        retailer_id="R001",
+        price=329.99,
+        currency="USD",
+        captured_at=datetime(2026, 9, 28),
+    )
+
+    result = process_price_observation(db, observation)
+
+    records = get_price_records(db, "P12345")
+
+    assert result is True
+    assert len(records) == 2
+    assert records[-1].price == 329.99
+
+
+def test_process_price_observation_handles_retailers_independently(db):
+    existing_record = PriceRecord(
+        id="PR001",
+        product_id="P12345",
+        retailer_id="R001",
+        price=349.99,
+        currency="USD",
+        captured_at=datetime(2026, 9, 27),
+    )
+
+    save_price_record(db, existing_record)
+
+    observation = PriceObservation(
+        product_id="P12345",
+        retailer_id="R002",
+        price=349.99,
+        currency="USD",
+        captured_at=datetime(2026, 9, 28),
+    )
+
+    result = process_price_observation(db, observation)
+
+    records = get_price_records(db, "P12345")
+
+    assert result is True
+    assert len(records) == 2
+
+    retailer_ids = [record.retailer_id for record in records]
+
+    assert "R001" in retailer_ids
+    assert "R002" in retailer_ids
+
+
+def test_invalid_observation_is_not_saved(db):
+    observation = PriceObservation(
+        product_id="P12345",
+        retailer_id="R001",
+        price=-10.00,
+        currency="USD",
+        captured_at=datetime(2026, 9, 28),
+    )
+
+    with pytest.raises(ValueError, match="price cannot be negative"):
+        process_price_observation(db, observation)
+
+    records = get_price_records(db, "P12345")
+
+    assert len(records) == 0
