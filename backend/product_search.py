@@ -70,10 +70,22 @@ def search_products(path, query):
                 continue
         elif not all(word in f"{row['product_name']} {row['brand'] or ''}".casefold() for word in words):
             continue
-        matches.append(ProductResult(
-            productId=row["product_id"], productName=row["product_name"],
-            brand=row["brand"], retailer=row["retailer"], productUrl=row["product_url"],
-            image=row["image_path"], price=row["price"], currency=row["currency"],
-            rating=row["rating"], isDemo=bool(row["is_demo"]),
-        ))
+        matches.append(product_result(row))
     return matches
+
+
+def product_result(row):
+    return ProductResult(
+        productId=row["product_id"], productName=row["product_name"],
+        brand=row["brand"], retailer=row["retailer"], productUrl=row["product_url"],
+        image=row["image_path"], price=row["price"], currency=row["currency"],
+        rating=row["rating"], isDemo=bool(row["is_demo"]),
+    )
+
+
+def get_product(path, product_id):
+    with database.connect(path) as db:
+        row = db.execute("SELECT * FROM products WHERE product_id = ?", (product_id,)).fetchone()
+    if row is None:
+        raise HTTPException(404, "This product is no longer available. Return to search results and search again.")
+    return product_result(row)

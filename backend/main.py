@@ -8,7 +8,7 @@ from fastapi import FastAPI
 from fastapi.responses import JSONResponse
 
 from . import database
-from .product_search import ProductResult, search_products
+from .product_search import ProductResult, get_product, search_products
 from .review_intelligence import ReviewAnalysis, get_review_analysis
 
 def create_app(db_path=None):
@@ -42,6 +42,10 @@ def create_app(db_path=None):
     )
     def product_analysis(product_id: str):
         return get_review_analysis(path, product_id)
+
+    @app.get("/api/products/{product_id}", response_model=ProductResult)
+    def product(product_id: str):
+        return get_product(path, product_id)
 
     return app
 

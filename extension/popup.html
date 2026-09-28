@@ -49,6 +49,7 @@
 
 
   <main>
+    <p id="selected-product-context" class="muted" hidden></p>
 
     <!-- ===================================================== -->
     <!-- PRODUCT TAB -->
@@ -104,6 +105,14 @@
 
       </section>
 
+      <section id="selected-product" aria-labelledby="selected-product-heading" hidden>
+        <button id="back-to-results" class="secondary-button" type="button">Back to results</button>
+        <h2 id="selected-product-heading" tabindex="-1">Product details</h2>
+        <p id="product-detail-status" role="status" aria-live="polite"></p>
+        <button id="product-detail-retry" type="button" hidden>Retry product</button>
+        <div id="product-detail-content" aria-busy="false"></div>
+      </section>
+
     </section>
 
 
@@ -113,6 +122,7 @@
     <!-- ===================================================== -->
 
     <section id="reviews-section" class="dashboard-section">
+      <p class="review-preview-label muted">Sample review preview — not linked to a selected product.</p>
 
       <div class="section-heading">
         <h2>Reviews</h2>
@@ -194,6 +204,7 @@
     <!-- ===================================================== -->
 
     <section id="analysis-section" class="dashboard-section">
+      <p class="review-preview-label muted">Sample analysis preview — not linked to a selected product.</p>
 
       <div class="section-heading">
 

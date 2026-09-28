@@ -2,7 +2,7 @@
 
 **Extension → FastAPI → SQLite**. The popup checks connectivity through `GET /health`, which queries SQLite before reporting success.
 
-The search form retrieves stored products by name or saved URL. Product selection and connecting the selected product to reviews/analysis are separate tasks. The proposed analysis JSON is saved in `contracts/analysis.example.json`.
+The search form retrieves stored products by name or saved URL. Select a result to open its basic information in the existing dashboard. Connecting the selected product to reviews/analysis is separate work. The proposed analysis JSON is saved in `contracts/analysis.example.json`.
 
 ## Start the API
 
@@ -35,7 +35,7 @@ See [product information](docs/PRODUCT-INFORMATION.md) for the field definitions
 4. Open TuffyReviews from the Extensions menu.
 5. Confirm **Extension, API, and database connected.**
 
-Search **Example Product** or its saved URL to see the database result. Keep the API running. After editing extension files, reload its card and reopen the popup.
+Search **Example Product** or its saved URL to see the database result. Click its name to open product details, then use **Back to results** to return. See [product dashboard](docs/PRODUCT-DASHBOARD.md). Keep the API running. After editing extension files, reload its card and reopen the popup.
 
 ## Files
 
@@ -51,7 +51,7 @@ Search **Example Product** or its saved URL to see the database result. Keep the
 
 ## Automated Product Search Tests
 
-Run `python -m pytest backend/tests/test_product_search.py -v` to test the real search API with temporary SQLite databases. `npm run test:search` runs the retained standalone sample-search tests. See [search test instructions](docs/PRODUCT-SEARCH.md#automated-search-tests) for details.
+Run `python -m pytest backend/tests/test_product_search.py -v` to test the real search API with temporary SQLite databases. `npm run test:search` runs the retained standalone sample-search tests and the dashboard selection-state tests. See [search test instructions](docs/PRODUCT-SEARCH.md#automated-search-tests) for details.
 
 The shared **Tuffy Reviews CI** workflow runs the new search API tests under **Backend Tests**, alongside **Product Search Tests** and **Review Intelligence Tests**, on pull requests and pushes to `main`.
 

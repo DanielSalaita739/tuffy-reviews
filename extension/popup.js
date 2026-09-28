@@ -1,6 +1,10 @@
 import { request } from "./api.js";
+import { productSelection } from "./dashboard-state.js";
+import {
+  initializeProductDashboard,
+  openSelectedProduct
+} from "./product-dashboard.js";
 
-const DEMO_PRODUCT_ID = "P12345";
 
 /* =========================================================
    SYSTEM CONNECTION
@@ -20,7 +24,10 @@ async function checkConnection() {
   try {
     const health = await request("/health");
 
-    if (health.status !== "ok" || health.database !== "connected") {
+    if (
+      health.status !== "ok" ||
+      health.database !== "connected"
+    ) {
       throw new Error(
         "The API did not confirm the database connection."
       );
@@ -43,7 +50,10 @@ async function checkConnection() {
   }
 }
 
-button.addEventListener("click", checkConnection);
+button.addEventListener(
+  "click",
+  checkConnection
+);
 
 void checkConnection();
 
@@ -52,30 +62,57 @@ void checkConnection();
    DASHBOARD TAB NAVIGATION
    ========================================================= */
 
-const tabs = document.querySelectorAll(".tab");
+const tabs =
+  document.querySelectorAll(".tab");
 
 const dashboardSections =
-  document.querySelectorAll(".dashboard-section");
+  document.querySelectorAll(
+    ".dashboard-section"
+  );
 
-tabs.forEach((tab) => {
-  tab.addEventListener("click", () => {
-    const sectionId = tab.dataset.section;
+function showSection(sectionId) {
+  tabs.forEach((tab) => {
+    const active =
+      tab.dataset.section === sectionId;
 
-    tabs.forEach((item) => {
-      item.classList.toggle(
-        "active",
-        item === tab
+    tab.classList.toggle(
+      "active",
+      active
+    );
+
+    if (active) {
+      tab.setAttribute(
+        "aria-current",
+        "page"
       );
-    });
+    } else {
+      tab.removeAttribute(
+        "aria-current"
+      );
+    }
+  });
 
-    dashboardSections.forEach((section) => {
+  dashboardSections.forEach(
+    (section) => {
       section.classList.toggle(
         "active",
         section.id === sectionId
       );
-    });
-  });
+    }
+  );
+}
+
+tabs.forEach((tab) => {
+  tab.addEventListener(
+    "click",
+    () =>
+      showSection(
+        tab.dataset.section
+      )
+  );
 });
+
+showSection("product-section");
 
 
 /* =========================================================
@@ -83,75 +120,164 @@ tabs.forEach((tab) => {
    ========================================================= */
 
 const resultList =
-  document.getElementById("search-results-list");
+  document.getElementById(
+    "search-results-list"
+  );
 
 const searchStatus =
-  document.getElementById("search-status");
+  document.getElementById(
+    "search-status"
+  );
 
 const input =
-  document.getElementById("search-query");
+  document.getElementById(
+    "search-query"
+  );
 
 const retryButton =
-  document.getElementById("search-retry");
+  document.getElementById(
+    "search-retry"
+  );
 
 let searchVersion = 0;
 
 
-function renderProduct(product) {
-  const item = document.createElement("li");
-  item.className = "search-result-card";
+function renderProduct(
+  product,
+  selectable = true
+) {
+  const item =
+    document.createElement("li");
+
+  item.className =
+    selectable
+      ? "search-result-card"
+      : "div";
+
 
   /* Product image */
-  const image = document.createElement("img");
+
+  const image =
+    document.createElement("img");
+
   image.alt = "";
   image.width = 56;
   image.height = 56;
 
+
   /* Image fallback */
-  const placeholder = document.createElement("span");
-  placeholder.className = "search-image-placeholder";
-  placeholder.textContent = "No image";
+
+  const placeholder =
+    document.createElement("span");
+
+  placeholder.className =
+    "search-image-placeholder";
+
+  placeholder.textContent =
+    "No image";
 
   let imageUrl;
 
   try {
-    const candidate = new URL(product.image, location.href);
+    const candidate =
+      new URL(
+        product.image,
+        location.href
+      );
 
     if (
       product.image &&
-      ["https:", "chrome-extension:"].includes(candidate.protocol)
+      [
+        "https:",
+        "chrome-extension:"
+      ].includes(
+        candidate.protocol
+      )
     ) {
-      imageUrl = candidate.href;
+      imageUrl =
+        candidate.href;
     }
   } catch {
-    /* Missing or invalid images use the placeholder. */
+    /*
+     * Missing or invalid images use
+     * the placeholder.
+     */
   }
 
   if (imageUrl) {
     image.addEventListener(
       "error",
-      () => image.replaceWith(placeholder),
+      () =>
+        image.replaceWith(
+          placeholder
+        ),
       { once: true }
     );
 
     image.src = imageUrl;
   }
 
+
   /* Product details */
-  const details = document.createElement("div");
 
-  const name = document.createElement("h4");
-  name.textContent = product.productName;
+  const details =
+    document.createElement("div");
 
-  const retailer = document.createElement("p");
+  const name =
+    document.createElement("h4");
+
+  if (selectable) {
+    const open =
+      document.createElement(
+        "button"
+      );
+
+    open.type = "button";
+    open.className =
+      "open-product";
+
+    open.textContent =
+      product.productName;
+
+    open.setAttribute(
+      "aria-label",
+      `Open ${product.productName}`
+    );
+
+    open.addEventListener(
+      "click",
+      () =>
+        openSelectedProduct(
+          product.productId,
+          open
+        )
+    );
+
+    name.append(open);
+  } else {
+    name.textContent =
+      product.productName;
+  }
+
+
+  const retailer =
+    document.createElement("p");
+
   retailer.textContent =
-    product.retailer || "Retailer unavailable";
+    product.retailer ||
+    "Retailer unavailable";
 
-  const price = document.createElement("p");
-  price.textContent = "Price unavailable";
+
+  const price =
+    document.createElement("p");
+
+  price.textContent =
+    "Price unavailable";
 
   if (
-    Number.isFinite(product.price) &&
+    Number.isFinite(
+      product.price
+    ) &&
     product.currency
   ) {
     try {
@@ -160,58 +286,86 @@ function renderProduct(product) {
           "en-US",
           {
             style: "currency",
-            currency: product.currency
+            currency:
+              product.currency
           }
-        ).format(product.price);
+        ).format(
+          product.price
+        );
     } catch {
-      /* Keep unavailable message for invalid currency. */
+      /*
+       * Keep unavailable message
+       * for invalid currency.
+       */
     }
   }
 
-  const rating = document.createElement("p");
+
+  const rating =
+    document.createElement("p");
 
   rating.textContent =
     product.rating == null
       ? "Rating unavailable"
       : `Rating: ${product.rating} / 5`;
 
-  /* View Analysis button */
-  const analysisButton = document.createElement("button");
-
-  analysisButton.type = "button";
-  analysisButton.textContent = "View Analysis";
-  analysisButton.className = "secondary-button";
-
-  analysisButton.addEventListener(
-    "click",
-    () => {
-      void loadReviewAnalysis(
-        product.productId
-      );
-
-      const analysisTab =
-        document.querySelector(
-          '.tab[data-section="analysis-section"]'
-        );
-
-      analysisTab?.click();
-    }
-  );
 
   details.append(
     name,
     retailer,
     price,
-    rating,
-    analysisButton
+    rating
   );
 
+
+  /*
+   * The expanded product detail view
+   * displays additional product fields.
+   */
+  if (!selectable) {
+    const extraFields = [
+      [
+        "Product ID",
+        product.productId
+      ],
+      [
+        "Brand",
+        product.brand
+      ],
+      [
+        "Product link",
+        product.productUrl
+      ]
+    ];
+
+    for (
+      const [label, value]
+      of extraFields
+    ) {
+      const field =
+        document.createElement("p");
+
+      field.textContent =
+        `${label}: ${
+          value ||
+          "Unavailable"
+        }`;
+
+      details.append(field);
+    }
+  }
+
+
   if (product.isDemo) {
-    const demo = document.createElement("p");
-    demo.textContent = "Sample product";
+    const demo =
+      document.createElement("p");
+
+    demo.textContent =
+      "Sample product";
 
     details.append(demo);
   }
+
 
   item.append(
     imageUrl
@@ -225,11 +379,11 @@ function renderProduct(product) {
 
 
 async function search() {
-  const version = ++searchVersion;
+  const version =
+    ++searchVersion;
 
   const query =
     input.value.trim();
-
 
   resultList.replaceChildren();
 
@@ -243,7 +397,6 @@ async function search() {
     "aria-busy",
     "false"
   );
-
 
   if (
     !query ||
@@ -262,7 +415,6 @@ async function search() {
     return;
   }
 
-
   searchStatus.textContent =
     "Searching…";
 
@@ -271,30 +423,37 @@ async function search() {
     "true"
   );
 
-
   try {
     const matches =
       await request(
-        `/api/products?q=${encodeURIComponent(query)}`
+        `/api/products?q=${encodeURIComponent(
+          query
+        )}`
       );
 
-
-    if (version !== searchVersion) {
+    if (
+      version !==
+      searchVersion
+    ) {
       return;
     }
 
-
-    if (!Array.isArray(matches)) {
+    if (
+      !Array.isArray(matches)
+    ) {
       throw new Error(
         "Search results could not be loaded. Try again."
       );
     }
 
-
     resultList.replaceChildren(
-      ...matches.map(renderProduct)
+      ...matches.map(
+        (product) =>
+          renderProduct(
+            product
+          )
+      )
     );
-
 
     searchStatus.textContent =
       matches.length
@@ -305,14 +464,15 @@ async function search() {
           } found.`
         : "No matching products found. Try another name or a saved product link.";
   } catch (error) {
-    if (version !== searchVersion) {
+    if (
+      version !==
+      searchVersion
+    ) {
       return;
     }
 
-
     searchStatus.textContent =
       error.message;
-
 
     if (
       error.status === 400 ||
@@ -326,7 +486,10 @@ async function search() {
       retryButton.hidden = false;
     }
   } finally {
-    if (version === searchVersion) {
+    if (
+      version ===
+      searchVersion
+    ) {
       resultList.setAttribute(
         "aria-busy",
         "false"
@@ -337,7 +500,9 @@ async function search() {
 
 
 document
-  .getElementById("search-form")
+  .getElementById(
+    "search-form"
+  )
   .addEventListener(
     "submit",
     (event) => {
@@ -355,8 +520,9 @@ retryButton.addEventListener(
 
 
 /*
- * Editing the query invalidates a pending
- * response and any previous results.
+ * Editing the query invalidates
+ * a pending response and previous
+ * search results.
  */
 input.addEventListener(
   "input",
@@ -514,13 +680,14 @@ function showReviewsState(state) {
    TRUST SCORE
    ========================================================= */
 
-function applyTrustScoreStyle(score) {
+function applyTrustScoreStyle(
+  score
+) {
   trustScoreBadge.classList.remove(
     "trust-high",
     "trust-medium",
     "trust-low"
   );
-
 
   if (score >= 80) {
     trustScoreBadge.classList.add(
@@ -556,37 +723,35 @@ function createListItem(text) {
    REVIEW INTELLIGENCE RENDERING
    ========================================================= */
 
-function renderReviewAnalysis(data) {
+function renderReviewAnalysis(
+  data
+) {
   analysisProductName.textContent =
     data.productName;
 
   reviewProductName.textContent =
     data.productName;
 
-
   trustScoreBadge.textContent =
     `${data.trustScore}%`;
-
 
   applyTrustScoreStyle(
     data.trustScore
   );
-
 
   reviewSummaryText.textContent =
     data.summary;
 
 
   /*
-   * Sprint 1 acceptance criteria allows
-   * up to three displayed pros and cons.
+   * Sprint 1 displays up to
+   * three pros and cons.
    */
   prosList.replaceChildren(
     ...data.pros
       .slice(0, 3)
       .map(createListItem)
   );
-
 
   consList.replaceChildren(
     ...data.cons
@@ -595,15 +760,12 @@ function renderReviewAnalysis(data) {
   );
 
 
-  /*
-   * Warning messages can contain both
-   * low-confidence and suspicious-review
-   * information.
-   */
   const warnings = [];
 
 
-  if (data.totalReviews < 5) {
+  if (
+    data.totalReviews < 5
+  ) {
     warnings.push(
       "Low confidence: fewer than five reviews are available."
     );
@@ -611,13 +773,12 @@ function renderReviewAnalysis(data) {
 
 
   /*
-   * Sprint 1 did not define an exact
-   * suspicious-review threshold.
-   * 30% is used as the current warning
-   * threshold and can be changed later.
+   * Current suspicious-review
+   * warning threshold.
    */
   if (
-    data.suspiciousReviewPercentage >= 30
+    data.suspiciousReviewPercentage
+      >= 30
   ) {
     warnings.push(
       `${data.suspiciousReviewPercentage}% of reviews may be suspicious.`
@@ -625,14 +786,15 @@ function renderReviewAnalysis(data) {
   }
 
 
-  if (warnings.length > 0) {
+  if (
+    warnings.length > 0
+  ) {
     reviewWarning.textContent =
       warnings.join(" ");
 
     reviewWarning.hidden = false;
   } else {
     reviewWarning.textContent = "";
-
     reviewWarning.hidden = true;
   }
 }
@@ -642,46 +804,121 @@ function renderReviewAnalysis(data) {
    REVIEW INTELLIGENCE API LOADING
    ========================================================= */
 
-async function loadReviewAnalysis(productId = DEMO_PRODUCT_ID) {
+/*
+ * Incrementing this value invalidates
+ * an older request when product
+ * selection changes.
+ */
+let reviewVersion = 0;
+
+
+async function loadReviewAnalysis(
+  productId
+) {
+  if (!productId) {
+    showAnalysisState("empty");
+    showReviewsState("empty");
+
+    return;
+  }
+
+  const version =
+    ++reviewVersion;
+
   showAnalysisState("loading");
   showReviewsState("loading");
 
   try {
-    const data = await request(
-      `/api/products/${encodeURIComponent(productId)}/analysis`
-    );
+    const data =
+      await request(
+        `/api/products/${encodeURIComponent(
+          productId
+        )}/analysis`
+      );
 
+    /*
+     * Ignore a response belonging
+     * to a previously selected product.
+     */
+    if (
+      version !==
+      reviewVersion
+    ) {
+      return;
+    }
+
+
+    /*
+     * Validate the API contract before
+     * attempting to render it.
+     */
     if (
       !data ||
-      typeof data !== "object" ||
-      typeof data.productId !== "string" ||
-      typeof data.productName !== "string" ||
-      !Number.isInteger(data.trustScore) ||
-      !Number.isInteger(data.suspiciousReviewPercentage) ||
-      !Number.isInteger(data.totalReviews) ||
-      typeof data.confidence !== "string" ||
-      typeof data.summary !== "string" ||
-      !Array.isArray(data.pros) ||
-      !Array.isArray(data.cons)
+      typeof data !==
+        "object" ||
+      typeof data.productId !==
+        "string" ||
+      typeof data.productName !==
+        "string" ||
+      !Number.isInteger(
+        data.trustScore
+      ) ||
+      !Number.isInteger(
+        data.suspiciousReviewPercentage
+      ) ||
+      !Number.isInteger(
+        data.totalReviews
+      ) ||
+      typeof data.confidence !==
+        "string" ||
+      typeof data.summary !==
+        "string" ||
+      !Array.isArray(
+        data.pros
+      ) ||
+      !Array.isArray(
+        data.cons
+      )
     ) {
       throw new Error(
         "Review analysis data is invalid."
       );
     }
 
-    renderReviewAnalysis(data);
 
-    showAnalysisState("success");
-    showReviewsState("success");
+    renderReviewAnalysis(
+      data
+    );
+
+    showAnalysisState(
+      "success"
+    );
+
+    showReviewsState(
+      "success"
+    );
   } catch (error) {
+    if (
+      version !==
+      reviewVersion
+    ) {
+      return;
+    }
+
     errorMessage.textContent =
       error.message ||
       "Unable to load review information.";
 
-    showAnalysisState("error");
-    showReviewsState("empty");
+    showAnalysisState(
+      "error"
+    );
+
+    showReviewsState(
+      "empty"
+    );
   }
 }
+
 
 /* =========================================================
    REVIEW INTELLIGENCE RETRY
@@ -690,14 +927,191 @@ async function loadReviewAnalysis(productId = DEMO_PRODUCT_ID) {
 analysisRetryButton.addEventListener(
   "click",
   () => {
-    void loadReviewAnalysis();
+    const {
+      productId
+    } =
+      productSelection.getState();
+
+    if (productId) {
+      void loadReviewAnalysis(
+        productId
+      );
+    }
   }
 );
 
 
 /* =========================================================
-   INITIAL REVIEW INTELLIGENCE LOAD
+   PRODUCT DASHBOARD INITIALIZATION
    ========================================================= */
 
-showAnalysisState("empty");
-showReviewsState("empty");
+initializeProductDashboard({
+  renderProduct,
+  showSection
+});
+
+
+/* =========================================================
+   SELECTED PRODUCT → REVIEW INTELLIGENCE
+   ========================================================= */
+
+productSelection.subscribe(
+  (state) => {
+    /*
+     * Invalidate any response that
+     * belongs to the previous product.
+     */
+    reviewVersion++;
+
+
+    /*
+     * Clear old analysis content.
+     */
+    showAnalysisState("empty");
+    showReviewsState("empty");
+
+    analysisProductName
+      .replaceChildren();
+
+    reviewProductName
+      .replaceChildren();
+
+    reviewSummaryText
+      .replaceChildren();
+
+    prosList
+      .replaceChildren();
+
+    consList
+      .replaceChildren();
+
+    reviewWarning
+      .replaceChildren();
+
+    errorMessage
+      .replaceChildren();
+
+
+    trustScoreBadge.textContent =
+      "--";
+
+    trustScoreBadge.classList.remove(
+      "trust-high",
+      "trust-medium",
+      "trust-low"
+    );
+
+    reviewWarning.hidden = true;
+
+
+    /*
+     * Reset pricing placeholders when
+     * product selection changes.
+     */
+    document.getElementById(
+      "current-price"
+    ).textContent = "--";
+
+    document.getElementById(
+      "lowest-price"
+    ).textContent = "--";
+
+
+    /*
+     * The old mock preview is no longer
+     * used now that analysis comes from
+     * the backend.
+     */
+    document
+      .querySelectorAll(
+        ".review-preview-label"
+      )
+      .forEach(
+        (label) => {
+          label.hidden = true;
+        }
+      );
+
+
+    const reviewsEmptyText =
+      document.querySelector(
+        "#reviews-empty p"
+      );
+
+    const analysisEmptyText =
+      document.querySelector(
+        "#analysis-empty p"
+      );
+
+
+    /*
+     * No product selected.
+     */
+    if (
+      state.status === "idle"
+    ) {
+      reviewsEmptyText.textContent =
+        "Search for a product to view review information.";
+
+      analysisEmptyText.textContent =
+        "Search for a product to begin review analysis.";
+
+      return;
+    }
+
+
+    /*
+     * Product details are still loading.
+     * Review Intelligence waits until
+     * product selection is ready.
+     */
+    if (
+      state.status === "loading"
+    ) {
+      reviewsEmptyText.textContent =
+        "Waiting for the selected product to load.";
+
+      analysisEmptyText.textContent =
+        "Waiting for the selected product to load.";
+
+      return;
+    }
+
+
+    /*
+     * Product selection failed.
+     */
+    if (
+      state.status === "error"
+    ) {
+      reviewsEmptyText.textContent =
+        "Review information is unavailable for this product.";
+
+      analysisEmptyText.textContent =
+        "Analysis is unavailable for this product.";
+
+      return;
+    }
+
+
+    /*
+     * Product successfully selected.
+     * Load Review Intelligence using the
+     * shared selected Product ID.
+     */
+    if (
+      state.status === "ready" &&
+      state.productId
+    ) {
+      reviewsEmptyText.textContent =
+        "Loading review information…";
+
+      analysisEmptyText.textContent =
+        "Loading review analysis…";
+
+      void loadReviewAnalysis(
+        state.productId
+      );
+    }
+  }
+);
