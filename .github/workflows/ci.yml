@@ -112,3 +112,42 @@ jobs:
       - name: Run automated tests
         run: |
           python -m pytest -v
+
+  price-tracking-tests:
+    name: Price Tracking Tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r backend/requirements.txt
+          pip install pytest httpx
+
+      - name: Run Price Tracking tests
+        id: price-tracking-tests
+        run: |
+          python -m pytest backend/tests/test_price_tracking.py -v
+
+      - name: Write Price Tracking test summary
+        if: always()
+        env:
+          TEST_RESULT: ${{ steps.price-tracking-tests.outcome }}
+          TESTED_COMMIT: ${{ github.sha }}
+        run: |
+          {
+            echo '## Price Tracking Tests'
+            echo "Result: $TEST_RESULT"
+            echo "Tested commit: $TESTED_COMMIT"
+            echo 'Command: python -m pytest backend/tests/test_price_tracking.py -v'
+            echo 'Open the Run Price Tracking tests step for individual test results.'
+          } >> "$GITHUB_STEP_SUMMARY"
