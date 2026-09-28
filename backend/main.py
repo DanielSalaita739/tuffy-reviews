@@ -9,7 +9,7 @@ from fastapi.responses import JSONResponse
 
 from . import database
 from .product_search import ProductResult, get_product, search_products
-
+from .review_intelligence import ReviewAnalysis, get_review_analysis
 
 def create_app(db_path=None):
     path = Path(db_path or os.getenv("TUFFY_DB_PATH", str(database.HERE / "data" / "tuffy.sqlite3")))
@@ -35,6 +35,13 @@ def create_app(db_path=None):
     @app.get("/api/products", response_model=list[ProductResult])
     def products(q: str = ""):
         return search_products(path, q)
+
+    @app.get(
+    "/api/products/{product_id}/analysis",
+    response_model=ReviewAnalysis,
+    )
+    def product_analysis(product_id: str):
+        return get_review_analysis(path, product_id)
 
     @app.get("/api/products/{product_id}", response_model=ProductResult)
     def product(product_id: str):
