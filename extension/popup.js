@@ -1,5 +1,6 @@
 import { request } from "./api.js";
 
+const DEMO_PRODUCT_ID = "P12345";
 
 /* =========================================================
    SYSTEM CONNECTION
@@ -98,49 +99,33 @@ let searchVersion = 0;
 
 function renderProduct(product) {
   const item = document.createElement("li");
-
   item.className = "search-result-card";
 
-
   /* Product image */
-
   const image = document.createElement("img");
-
   image.alt = "";
   image.width = 56;
   image.height = 56;
 
-
   /* Image fallback */
-
-  const placeholder =
-    document.createElement("span");
-
-  placeholder.className =
-    "search-image-placeholder";
-
+  const placeholder = document.createElement("span");
+  placeholder.className = "search-image-placeholder";
   placeholder.textContent = "No image";
-
 
   let imageUrl;
 
   try {
-    const candidate =
-      new URL(product.image, location.href);
+    const candidate = new URL(product.image, location.href);
 
     if (
       product.image &&
-      [
-        "https:",
-        "chrome-extension:"
-      ].includes(candidate.protocol)
+      ["https:", "chrome-extension:"].includes(candidate.protocol)
     ) {
       imageUrl = candidate.href;
     }
   } catch {
     /* Missing or invalid images use the placeholder. */
   }
-
 
   if (imageUrl) {
     image.addEventListener(
@@ -152,33 +137,18 @@ function renderProduct(product) {
     image.src = imageUrl;
   }
 
-
   /* Product details */
+  const details = document.createElement("div");
 
-  const details =
-    document.createElement("div");
+  const name = document.createElement("h4");
+  name.textContent = product.productName;
 
-  const name =
-    document.createElement("h4");
-
-  name.textContent =
-    product.productName;
-
-
-  const retailer =
-    document.createElement("p");
-
+  const retailer = document.createElement("p");
   retailer.textContent =
-    product.retailer ||
-    "Retailer unavailable";
+    product.retailer || "Retailer unavailable";
 
-
-  const price =
-    document.createElement("p");
-
-  price.textContent =
-    "Price unavailable";
-
+  const price = document.createElement("p");
+  price.textContent = "Price unavailable";
 
   if (
     Number.isFinite(product.price) &&
@@ -198,34 +168,50 @@ function renderProduct(product) {
     }
   }
 
-
-  const rating =
-    document.createElement("p");
+  const rating = document.createElement("p");
 
   rating.textContent =
     product.rating == null
       ? "Rating unavailable"
       : `Rating: ${product.rating} / 5`;
 
+  /* View Analysis button */
+  const analysisButton = document.createElement("button");
+
+  analysisButton.type = "button";
+  analysisButton.textContent = "View Analysis";
+  analysisButton.className = "secondary-button";
+
+  analysisButton.addEventListener(
+    "click",
+    () => {
+      void loadReviewAnalysis(
+        product.productId
+      );
+
+      const analysisTab =
+        document.querySelector(
+          '.tab[data-section="analysis-section"]'
+        );
+
+      analysisTab?.click();
+    }
+  );
 
   details.append(
     name,
     retailer,
     price,
-    rating
+    rating,
+    analysisButton
   );
 
-
   if (product.isDemo) {
-    const demo =
-      document.createElement("p");
-
-    demo.textContent =
-      "Sample product";
+    const demo = document.createElement("p");
+    demo.textContent = "Sample product";
 
     details.append(demo);
   }
-
 
   item.append(
     imageUrl
@@ -653,82 +639,27 @@ function renderReviewAnalysis(data) {
 
 
 /* =========================================================
-   REVIEW INTELLIGENCE MOCK LOADING
+   REVIEW INTELLIGENCE API LOADING
    ========================================================= */
 
-async function loadReviewAnalysis() {
+async function loadReviewAnalysis(productId = DEMO_PRODUCT_ID) {
   showAnalysisState("loading");
   showReviewsState("loading");
 
-
-  /*
-   * Use the extension URL when running
-   * inside Chrome.
-   *
-   * The fallback makes local development
-   * easier if the file is opened in a
-   * normal browser environment.
-   */
-  const mockUrl =
-    globalThis.chrome?.runtime?.getURL
-      ? globalThis.chrome.runtime.getURL(
-          "mock-data/review-analysis.json"
-        )
-      : "./mock-data/review-analysis.json";
-
-
-  const controller =
-    new AbortController();
-
-
-  /*
-   * Sprint 1 requires a timeout after
-   * five seconds.
-   */
-  const timeout =
-    setTimeout(
-      () => controller.abort(),
-      5000
+  try {
+    const data = await request(
+      `/api/products/${encodeURIComponent(productId)}/analysis`
     );
 
-
-  try {
-    const response =
-      await fetch(
-        mockUrl,
-        {
-          signal: controller.signal
-        }
-      );
-
-
-    if (!response.ok) {
-      throw new Error(
-        "Unable to load review analysis."
-      );
-    }
-
-
-    const data =
-      await response.json();
-
-
-    /*
-     * Basic contract validation prevents
-     * malformed mock data from crashing
-     * the popup.
-     */
     if (
       !data ||
       typeof data !== "object" ||
+      typeof data.productId !== "string" ||
       typeof data.productName !== "string" ||
       !Number.isInteger(data.trustScore) ||
-      !Number.isInteger(
-        data.suspiciousReviewPercentage
-      ) ||
-      !Number.isInteger(
-        data.totalReviews
-      ) ||
+      !Number.isInteger(data.suspiciousReviewPercentage) ||
+      !Number.isInteger(data.totalReviews) ||
+      typeof data.confidence !== "string" ||
       typeof data.summary !== "string" ||
       !Array.isArray(data.pros) ||
       !Array.isArray(data.cons)
@@ -738,36 +669,19 @@ async function loadReviewAnalysis() {
       );
     }
 
-
     renderReviewAnalysis(data);
-
 
     showAnalysisState("success");
     showReviewsState("success");
   } catch (error) {
-    if (error.name === "AbortError") {
-      errorMessage.textContent =
-        "Review analysis timed out after 5 seconds.";
-    } else {
-      errorMessage.textContent =
-        error.message ||
-        "Unable to load review information.";
-    }
-
+    errorMessage.textContent =
+      error.message ||
+      "Unable to load review information.";
 
     showAnalysisState("error");
-
-    /*
-     * Reviews do not currently have their
-     * own error panel, so return that tab
-     * to its empty state.
-     */
     showReviewsState("empty");
-  } finally {
-    clearTimeout(timeout);
   }
 }
-
 
 /* =========================================================
    REVIEW INTELLIGENCE RETRY
@@ -785,4 +699,5 @@ analysisRetryButton.addEventListener(
    INITIAL REVIEW INTELLIGENCE LOAD
    ========================================================= */
 
-void loadReviewAnalysis();
+showAnalysisState("empty");
+showReviewsState("empty");
