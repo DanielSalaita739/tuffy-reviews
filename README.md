@@ -29,7 +29,7 @@ See [product information](docs/PRODUCT-INFORMATION.md) for the field definitions
 
 ## Connect the shared sample to reviews
 
-Run `python -m backend.seed_reviews` to save four sample reviews using the existing Review Aggregation functions. This preserves existing review records. Select **Example Product**, then open **Reviews** to see the connection status and saved-review count. See [product reviews](docs/PRODUCT-REVIEWS.md) for the API contract, setup, and tests.
+Run `python -m backend.seed_reviews` to save four sample reviews using the existing Review Aggregation functions. This preserves existing review records. Select **Example Product**, then open **Reviews** to see individual reviews with their text, rating, source, and date, along with loading, empty, and retry states. See [product reviews](docs/PRODUCT-REVIEWS.md) for the API contract, setup, and tests.
 
 ## Load the extension
 
