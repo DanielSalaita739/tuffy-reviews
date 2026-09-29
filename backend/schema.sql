@@ -92,6 +92,8 @@ CREATE TABLE IF NOT EXISTS analyses (
             confidence IN ('low', 'medium', 'high')
         ),
 
+    sentiment TEXT CHECK (sentiment IN ('positive', 'negative', 'neutral', 'mixed')),
+
     summary TEXT NOT NULL,
 
     pros_json TEXT NOT NULL,

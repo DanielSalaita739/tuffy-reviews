@@ -31,6 +31,10 @@ See [product information](docs/PRODUCT-INFORMATION.md) for the field definitions
 
 Run `python -m backend.seed_reviews` to save four sample reviews using the existing Review Aggregation functions. This preserves existing review records. Select **Example Product**, then open **Reviews** to see individual reviews with their text, rating, source, and date, along with loading, empty, and retry states. See [product reviews](docs/PRODUCT-REVIEWS.md) for the API contract, setup, and tests.
 
+## View basic review analysis
+
+The **Analysis** tab displays the selected product's existing Review Intelligence findings, including confidence and sentiment when supplied. Sample data is labeled, and missing analysis is distinguished from request failures. See [review analysis](docs/REVIEW-ANALYSIS.md) for setup, the optional sentiment field, and tests.
+
 ## Load the extension
 
 1. Open `chrome://extensions`.

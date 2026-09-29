@@ -891,3 +891,14 @@ button:focus-visible {
 .saved-review-text {
   white-space: pre-wrap;
 }
+
+
+.analysis-metadata {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 6px 12px;
+}
+.analysis-metadata dt { font-weight: 600; }
+.analysis-metadata dd { margin: 0; }
+#analysis-section .card, #reviews-results, .review-preview-label { overflow-wrap: anywhere; }
+#analysis-summary, #review-summary-text { white-space: pre-wrap; }

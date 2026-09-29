@@ -311,10 +311,10 @@
       </div>
 
 
-      <div id="loading-state" class="card" hidden>
+      <div id="loading-state" class="card" role="status" hidden>
 
         <p>
-          Analyzing reviews...
+          Loading review analysis...
         </p>
 
       </div>
@@ -354,6 +354,18 @@
           </div>
 
 
+          <dl class="analysis-metadata">
+            <dt>Sentiment</dt><dd id="analysis-sentiment">Not provided</dd>
+            <dt>Confidence</dt><dd id="analysis-confidence">Not provided</dd>
+            <dt>Reviews used in analysis</dt><dd id="analysis-review-count">Not provided</dd>
+          </dl>
+          <h3>Summary</h3>
+          <p id="analysis-summary"></p>
+          <h3>Pros</h3>
+          <ul id="analysis-pros"></ul>
+          <h3>Cons</h3>
+          <ul id="analysis-cons"></ul>
+
           <div id="review-warning" class="warning" hidden></div>
 
         </div>
@@ -361,7 +373,7 @@
       </div>
 
 
-      <div id="analysis-empty" class="card">
+      <div id="analysis-empty" class="card" role="status">
 
         <p class="muted">
           Search for a product to begin review analysis.
@@ -372,7 +384,7 @@
 
       <div id="error-state" class="card error-card" hidden>
 
-        <p id="error-message">
+        <p id="error-message" role="alert">
           Unable to load review information.
         </p>
 

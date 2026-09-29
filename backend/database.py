@@ -47,3 +47,7 @@ def initialize(path):
                 CHECK (rating BETWEEN 0 AND 5)
                 """
             )
+        analysis_columns = {row["name"] for row in db.execute("PRAGMA table_info(analyses)")}
+        if "sentiment" not in analysis_columns:
+            db.execute("ALTER TABLE analyses ADD COLUMN sentiment TEXT "
+                       "CHECK (sentiment IN ('positive', 'negative', 'neutral', 'mixed'))")
