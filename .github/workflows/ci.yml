@@ -136,7 +136,15 @@ jobs:
       - name: Run Price Tracking tests
         id: price-tracking-tests
         run: |
-          python -m pytest backend/tests/test_price_tracking.py -v
+          python -m pytest backend/tests/test_price_tracking.py -v \
+            --junitxml=price-tracking-results.xml
+
+      - name: Upload Price Tracking test results
+        if: always ()
+        uses: actions/upload-artifact@v4
+        with:
+          name: price-tracking-test-results
+          path: price-tracking-results.xml
 
       - name: Write Price Tracking test summary
         if: always()
