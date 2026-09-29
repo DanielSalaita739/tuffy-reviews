@@ -1,0 +1,15 @@
+{
+  "productId": "P-LOW-001",
+  "productName": "Low Review Product",
+  "trustScore": 64,
+  "suspiciousReviewPercentage": 20,
+  "totalReviews": 3,
+  "confidence": "low",
+  "summary": "There are not enough reviews to provide a high-confidence assessment.",
+  "pros": [
+    "Easy to use"
+  ],
+  "cons": [
+    "Limited review data"
+  ]
+}

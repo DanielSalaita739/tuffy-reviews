@@ -122,3 +122,17 @@ test("summary is a non-empty string", () => {
     payload.summary.trim().length > 0
   );
 });
+
+test("fewer than 5 reviews produces low confidence", () => {
+  const payload =
+    loadMock("review-low-confidence.json");
+
+  assert.ok(
+    payload.totalReviews < 5
+  );
+
+  assert.equal(
+    payload.confidence,
+    "low"
+  );
+});
