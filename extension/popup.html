@@ -51,36 +51,80 @@
   <main>
     <p id="selected-product-context" class="muted" hidden></p>
 
-    <!-- ===================================================== -->
-    <!-- PRODUCT TAB -->
-    <!-- Keeps teammate's product search functionality -->
-    <!-- ===================================================== -->
+
+    <!-- =====================================================
+         PRODUCT TAB
+         ===================================================== -->
 
     <section id="product-section" class="dashboard-section active">
 
-      <section id="current-page-product" class="current-page-panel" aria-labelledby="current-page-heading">
+      <section
+        id="current-page-product"
+        class="current-page-panel"
+        aria-labelledby="current-page-heading"
+      >
+
         <div class="section-heading current-page-heading-row">
+
           <div>
-            <span class="card-label">CURRENT PAGE</span>
-            <h2 id="current-page-heading">Product on this tab</h2>
+            <span class="card-label">
+              CURRENT PAGE
+            </span>
+
+            <h2 id="current-page-heading">
+              Product on this tab
+            </h2>
           </div>
-          <button id="refresh-current-page" class="secondary-button" type="button">Refresh</button>
+
+          <button
+            id="refresh-current-page"
+            class="secondary-button"
+            type="button"
+          >
+            Refresh
+          </button>
+
         </div>
 
-        <div id="current-page-loading" class="card product-detection-state" role="status" aria-live="polite">
-          <p>Reading product information from the current page...</p>
+
+        <div
+          id="current-page-loading"
+          class="card product-detection-state"
+          role="status"
+          aria-live="polite"
+        >
+          <p>
+            Reading product information from the current page...
+          </p>
         </div>
+
 
         <div id="current-page-result" hidden>
           <div id="current-page-card"></div>
         </div>
 
-        <div id="current-page-error" class="card error-card" role="status" aria-live="polite" hidden>
-          <p id="current-page-error-message">Product information is unavailable on this page.</p>
+
+        <div
+          id="current-page-error"
+          class="card error-card"
+          role="status"
+          aria-live="polite"
+          hidden
+        >
+          <p id="current-page-error-message">
+            Product information is unavailable on this page.
+          </p>
         </div>
+
       </section>
 
-      <div class="product-search-divider" role="separator"><span>or search saved products</span></div>
+
+      <div class="product-search-divider" role="separator">
+        <span>
+          or search saved products
+        </span>
+      </div>
+
 
       <section id="product-search" aria-labelledby="search-heading">
 
@@ -92,17 +136,24 @@
           Enter a product name or paste a product link.
         </p>
 
+
         <form id="search-form">
 
           <label for="search-query">
             Product name or link
           </label>
 
-          <input id="search-query" name="query" type="text" placeholder="e.g. Example Product or a saved product URL"
-            aria-describedby="search-help" autocomplete="off">
+          <input
+            id="search-query"
+            name="query"
+            type="text"
+            placeholder="e.g. Example Product or a saved product URL"
+            aria-describedby="search-help"
+            autocomplete="off"
+          >
 
           <p id="search-help">
-            Search products saved in the database. Try Example Product or its saved link.
+            Search products saved in the database by product name or saved product link.
           </p>
 
           <button id="search-button" type="submit">
@@ -112,59 +163,118 @@
         </form>
 
 
-        <section id="search-results" aria-labelledby="search-results-heading">
+        <section
+          id="search-results"
+          aria-labelledby="search-results-heading"
+        >
 
           <h3 id="search-results-heading">
             Search results
           </h3>
 
-          <p id="search-status" role="status" aria-live="polite">
+          <p
+            id="search-status"
+            role="status"
+            aria-live="polite"
+          >
             Your search results will appear here.
           </p>
 
-          <button id="search-retry" type="button" hidden>Retry search</button>
-          <ul id="search-results-list" aria-busy="false"></ul>
+          <button
+            id="search-retry"
+            type="button"
+            hidden
+          >
+            Retry search
+          </button>
+
+          <ul
+            id="search-results-list"
+            aria-busy="false"
+          ></ul>
 
         </section>
 
       </section>
 
-      <section id="selected-product" aria-labelledby="selected-product-heading" hidden>
-        <button id="back-to-results" class="secondary-button" type="button">Back to results</button>
-        <h2 id="selected-product-heading" tabindex="-1">Product details</h2>
-        <p id="product-detail-status" role="status" aria-live="polite"></p>
-        <button id="product-detail-retry" type="button" hidden>Retry product</button>
-        <div id="product-detail-content" aria-busy="false"></div>
+
+      <section
+        id="selected-product"
+        aria-labelledby="selected-product-heading"
+        hidden
+      >
+
+        <button
+          id="back-to-results"
+          class="secondary-button"
+          type="button"
+        >
+          Back to results
+        </button>
+
+        <h2
+          id="selected-product-heading"
+          tabindex="-1"
+        >
+          Product details
+        </h2>
+
+        <p
+          id="product-detail-status"
+          role="status"
+          aria-live="polite"
+        ></p>
+
+        <button
+          id="product-detail-retry"
+          type="button"
+          hidden
+        >
+          Retry product
+        </button>
+
+        <div
+          id="product-detail-content"
+          aria-busy="false"
+        ></div>
+
       </section>
 
     </section>
 
 
-    <!-- ===================================================== -->
-    <!-- REVIEWS TAB -->
-    <!-- Reuses teammate's review summary + pros/cons -->
-    <!-- ===================================================== -->
+    <!-- =====================================================
+         REVIEWS TAB
+         ===================================================== -->
 
     <section id="reviews-section" class="dashboard-section">
-      <p class="review-preview-label muted">Sample review preview — not linked to a selected product.</p>
+
+      <p class="review-preview-label muted">
+        Sample review preview — not linked to a selected product.
+      </p>
 
       <div class="section-heading">
-        <h2>Reviews</h2>
+
+        <h2>
+          Reviews
+        </h2>
+
         <p>
           Review summaries and common customer feedback.
         </p>
+
       </div>
 
 
-      <!-- Loading -->
       <div id="reviews-loading" class="card" hidden>
 
-        <p>Loading review information...</p>
+        <p>
+          Loading review information...
+        </p>
 
       </div>
 
 
-      <!-- Review Results -->
       <div id="reviews-results" hidden>
 
         <div class="card">
@@ -175,7 +285,9 @@
 
           <div class="review-summary">
 
-            <h3>Review Summary</h3>
+            <h3>
+              Review Summary
+            </h3>
 
             <p id="review-summary-text">
               Review information will appear here.
@@ -190,7 +302,9 @@
 
           <div class="card">
 
-            <h3>Pros</h3>
+            <h3>
+              Pros
+            </h3>
 
             <ul id="pros-list"></ul>
 
@@ -199,7 +313,9 @@
 
           <div class="card">
 
-            <h3>Cons</h3>
+            <h3>
+              Cons
+            </h3>
 
             <ul id="cons-list"></ul>
 
@@ -210,7 +326,6 @@
       </div>
 
 
-      <!-- Empty state -->
       <div id="reviews-empty" class="card">
 
         <p class="muted">
@@ -222,17 +337,21 @@
     </section>
 
 
-    <!-- ===================================================== -->
-    <!-- ANALYSIS TAB -->
-    <!-- Keeps teammate's trust score / warning functionality -->
-    <!-- ===================================================== -->
+    <!-- =====================================================
+         ANALYSIS TAB
+         ===================================================== -->
 
     <section id="analysis-section" class="dashboard-section">
-      <p class="review-preview-label muted">Sample analysis preview — not linked to a selected product.</p>
+
+      <p class="review-preview-label muted">
+        Sample analysis preview — not linked to a selected product.
+      </p>
 
       <div class="section-heading">
 
-        <h2>Analysis</h2>
+        <h2>
+          Analysis
+        </h2>
 
         <p>
           Trust and review intelligence for the selected product.
@@ -241,15 +360,15 @@
       </div>
 
 
-      <!-- Loading -->
       <div id="loading-state" class="card" hidden>
 
-        <p>Analyzing reviews...</p>
+        <p>
+          Analyzing reviews...
+        </p>
 
       </div>
 
 
-      <!-- Successful analysis -->
       <div id="results-state" hidden>
 
         <div class="card">
@@ -266,6 +385,7 @@
           <div class="trust-header">
 
             <div>
+
               <span class="card-label">
                 TRUST SCORE
               </span>
@@ -273,6 +393,7 @@
               <h3>
                 Review Reliability
               </h3>
+
             </div>
 
             <span id="trust-score" class="trust-badge">
@@ -282,15 +403,17 @@
           </div>
 
 
-          <div id="review-warning" class="warning" hidden>
-          </div>
+          <div
+            id="review-warning"
+            class="warning"
+            hidden
+          ></div>
 
         </div>
 
       </div>
 
 
-      <!-- Default state -->
       <div id="analysis-empty" class="card">
 
         <p class="muted">
@@ -300,14 +423,20 @@
       </div>
 
 
-      <!-- Error state -->
-      <div id="error-state" class="card error-card" hidden>
+      <div
+        id="error-state"
+        class="card error-card"
+        hidden
+      >
 
         <p id="error-message">
           Unable to load review information.
         </p>
 
-        <button id="retry-review" type="button">
+        <button
+          id="retry-review"
+          type="button"
+        >
           Retry
         </button>
 
@@ -316,16 +445,17 @@
     </section>
 
 
-    <!-- ===================================================== -->
-    <!-- PRICING TAB -->
-    <!-- Your Sprint 1 placeholder / dashboard foundation -->
-    <!-- ===================================================== -->
+    <!-- =====================================================
+         PRICING TAB
+         ===================================================== -->
 
     <section id="pricing-section" class="dashboard-section">
 
       <div class="section-heading">
 
-        <h2>Pricing</h2>
+        <h2>
+          Pricing
+        </h2>
 
         <p>
           Current price and historical pricing insights.
@@ -366,13 +496,23 @@
 
       <div class="card">
 
-        <h3>Price History</h3>
+        <h3>
+          Price History
+        </h3>
 
-        <div class="price-placeholder">
+        <div
+          id="price-history"
+          class="price-placeholder"
+        >
 
-          <p>
-            Price history will appear here once tracking is connected.
+          <p id="price-history-empty">
+            Search for and select a product to view sample price history.
           </p>
+
+          <ul
+            id="price-history-list"
+            hidden
+          ></ul>
 
         </div>
 
@@ -381,6 +521,7 @@
     </section>
 
 
+    <!-- SYSTEM STATUS -->
     <section class="system-status">
 
       <div>
@@ -389,13 +530,21 @@
           SYSTEM STATUS
         </span>
 
-        <p id="connection" role="status" aria-live="polite">
+        <p
+          id="connection"
+          role="status"
+          aria-live="polite"
+        >
           Checking connection...
         </p>
 
       </div>
 
-      <button id="check" class="secondary-button" type="button">
+      <button
+        id="check"
+        class="secondary-button"
+        type="button"
+      >
         Check
       </button>
 

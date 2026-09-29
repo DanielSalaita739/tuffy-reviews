@@ -387,8 +387,6 @@ button:focus-visible {
 }
 
 
-/* Individual search result card */
-
 .search-result-card {
   display: flex;
   gap: 12px;
@@ -417,6 +415,88 @@ button:focus-visible {
   margin: 3px 0;
 
   color: #526176;
+}
+
+
+.search-result-details {
+  min-width: 0;
+  flex: 1;
+}
+
+
+.search-result-card > div {
+  min-width: 0;
+}
+
+
+.open-product {
+  background: transparent;
+  color: #174e87;
+
+  padding: 0;
+
+  text-align: left;
+
+  font-weight: 700;
+  text-decoration: underline;
+
+  overflow-wrap: anywhere;
+}
+
+
+/* =========================================================
+   SELECTED PRODUCT
+   ========================================================= */
+
+[hidden] {
+  display: none !important;
+}
+
+
+#selected-product-heading {
+  margin-bottom: 8px;
+
+  overflow-wrap: anywhere;
+}
+
+
+#product-detail-status {
+  color: #526176;
+}
+
+
+#selected-product-context {
+  overflow-wrap: anywhere;
+
+  margin-top: 0;
+}
+
+
+.product-detail-card {
+  display: flex;
+  gap: 12px;
+
+  overflow-wrap: anywhere;
+
+  margin-top: 10px;
+
+  padding: 12px;
+
+  border: 1px solid #dce3ec;
+  border-radius: 7px;
+
+  background: #f8fafc;
+}
+
+
+.product-detail-card img,
+.product-detail-card .search-image-placeholder {
+  flex: 0 0 56px;
+
+  width: 56px;
+  height: 56px;
+
+  object-fit: contain;
 }
 
 
@@ -497,23 +577,17 @@ button:focus-visible {
 }
 
 
-/* High trust: 80-100 */
-
 .trust-badge.trust-high {
   background: #dff6e6;
   color: #185c2f;
 }
 
 
-/* Moderate trust: 60-79 */
-
 .trust-badge.trust-medium {
   background: #fff3cd;
   color: #684f00;
 }
 
-
-/* Low trust: below 60 */
 
 .trust-badge.trust-low {
   background: #fde4e4;
@@ -575,7 +649,7 @@ button:focus-visible {
 
 @keyframes loading-pulse {
   0% {
-    opacity: 0.4;
+    opacity: .4;
   }
 
   50% {
@@ -583,7 +657,7 @@ button:focus-visible {
   }
 
   100% {
-    opacity: 0.4;
+    opacity: .4;
   }
 }
 
@@ -640,6 +714,22 @@ button:focus-visible {
 }
 
 
+#price-history-list {
+  width: 100%;
+
+  margin: 0;
+
+  padding-left: 20px;
+
+  text-align: left;
+}
+
+
+#price-history-list li {
+  margin: 6px 0;
+}
+
+
 /* =========================================================
    SYSTEM STATUS
    ========================================================= */
@@ -668,38 +758,6 @@ button:focus-visible {
   color: #526176;
 }
 
-/* Selected product uses the existing Product section and card layout. */
-[hidden] {
-  display: none !important;
-}
-
-.open-product {
-  background: transparent;
-  color: #174e87;
-  padding: 0;
-  text-align: left;
-  font-weight: 700;
-  text-decoration: underline;
-  overflow-wrap: anywhere;
-}
-
-#selected-product-heading {
-  margin-bottom: 8px;
-  overflow-wrap: anywhere;
-}
-
-#product-detail-status {
-  color: #526176;
-}
-
-#selected-product-context {
-  overflow-wrap: anywhere;
-  margin-top: 0;
-}
-
-.search-result-card>div {
-  min-width: 0;
-}
 
 /* =========================================================
    SPRINT 2 · ACTIVE PAGE PRODUCT
@@ -709,59 +767,85 @@ button:focus-visible {
   margin-bottom: 20px;
 }
 
+
 .current-page-heading-row {
   display: flex;
   justify-content: space-between;
   align-items: flex-start;
+
   gap: 12px;
 }
+
 
 .current-page-heading-row h2 {
   margin-top: 2px;
 }
 
+
 #refresh-current-page {
   flex: 0 0 auto;
+
   padding: 7px 10px;
 }
 
+
 .product-detection-state {
   position: relative;
+
   overflow: hidden;
 }
 
+
 .product-detection-state::after {
   content: "";
+
   display: block;
+
   width: 100%;
   height: 8px;
+
   margin-top: 10px;
+
   border-radius: 999px;
+
   background: #dfe6ef;
+
   animation: loading-pulse 1.2s ease-in-out infinite;
 }
 
-#current-page-card .search-result-card {
+
+#current-page-card .product-detail-card {
   margin-top: 0;
+
   background: white;
 }
+
 
 .product-search-divider {
   display: flex;
   align-items: center;
+
   gap: 10px;
+
   margin: 20px 0;
+
   color: #64748a;
+
   font-size: 11px;
   font-weight: 700;
+
   letter-spacing: .06em;
   text-transform: uppercase;
 }
 
+
 .product-search-divider::before,
 .product-search-divider::after {
   content: "";
+
   flex: 1;
+
   height: 1px;
+
   background: #d0d9e5;
 }
