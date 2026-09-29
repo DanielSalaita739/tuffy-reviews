@@ -16,7 +16,7 @@
   <!-- HEADER -->
   <header>
     <div>
-      <span class="eyebrow">SPRINT 2 · PRODUCT INSIGHTS DASHBOARD</span>
+      <span class="eyebrow">SPRINT 2 · PRODUCT DASHBOARD</span>
       <h1>TuffyReviews</h1>
     </div>
 
@@ -58,6 +58,30 @@
 
     <section id="product-section" class="dashboard-section active">
 
+      <section id="current-page-product" class="current-page-panel" aria-labelledby="current-page-heading">
+        <div class="section-heading current-page-heading-row">
+          <div>
+            <span class="card-label">CURRENT PAGE</span>
+            <h2 id="current-page-heading">Product on this tab</h2>
+          </div>
+          <button id="refresh-current-page" class="secondary-button" type="button">Refresh</button>
+        </div>
+
+        <div id="current-page-loading" class="card product-detection-state" role="status" aria-live="polite">
+          <p>Reading product information from the current page...</p>
+        </div>
+
+        <div id="current-page-result" hidden>
+          <div id="current-page-card"></div>
+        </div>
+
+        <div id="current-page-error" class="card error-card" role="status" aria-live="polite" hidden>
+          <p id="current-page-error-message">Product information is unavailable on this page.</p>
+        </div>
+      </section>
+
+      <div class="product-search-divider" role="separator"><span>or search saved products</span></div>
+
       <section id="product-search" aria-labelledby="search-heading">
 
         <h2 id="search-heading">
@@ -78,11 +102,7 @@
             aria-describedby="search-help" autocomplete="off">
 
           <p id="search-help">
-<<<<<<< HEAD
-            Search the local Sprint 2 sample catalog by product name or product link.
-=======
             Search products saved in the database. Try Example Product or its saved link.
->>>>>>> main
           </p>
 
           <button id="search-button" type="submit">
@@ -298,7 +318,7 @@
 
     <!-- ===================================================== -->
     <!-- PRICING TAB -->
-    <!-- Sprint 2 price dashboard -->
+    <!-- Your Sprint 1 placeholder / dashboard foundation -->
     <!-- ===================================================== -->
 
     <section id="pricing-section" class="dashboard-section">
@@ -348,13 +368,11 @@
 
         <h3>Price History</h3>
 
-        <div id="price-history" class="price-placeholder">
+        <div class="price-placeholder">
 
-          <p id="price-history-empty">
-            Search for and select a product to view sample price history.
+          <p>
+            Price history will appear here once tracking is connected.
           </p>
-
-          <ul id="price-history-list" hidden></ul>
 
         </div>
 

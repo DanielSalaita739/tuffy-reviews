@@ -668,47 +668,10 @@ button:focus-visible {
   color: #526176;
 }
 
-<<<<<<< HEAD
-/* =========================================================
-   SPRINT 2 PRODUCT SELECTION + INSIGHTS
-   ========================================================= */
-
-.search-result-row {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-
-.search-result-row img {
-  flex: 0 0 auto;
-  border: 1px solid #dce3ec;
-  border-radius: 7px;
-  background: white;
-}
-
-.search-result-details {
-  min-width: 0;
-  flex: 1;
-}
-
-.select-product {
-  width: 100%;
-  margin-top: 10px;
-}
-
-#price-history-list {
-  width: 100%;
-  margin: 0;
-  padding-left: 20px;
-  text-align: left;
-}
-
-#price-history-list li {
-  margin: 6px 0;
-}
-=======
 /* Selected product uses the existing Product section and card layout. */
-[hidden] { display: none !important; }
+[hidden] {
+  display: none !important;
+}
 
 .open-product {
   background: transparent;
@@ -720,8 +683,85 @@ button:focus-visible {
   overflow-wrap: anywhere;
 }
 
-#selected-product-heading { margin-bottom: 8px; overflow-wrap: anywhere; }
-#product-detail-status { color: #526176; }
-#selected-product-context { overflow-wrap: anywhere; margin-top: 0; }
-.search-result-card > div { min-width: 0; }
->>>>>>> main
+#selected-product-heading {
+  margin-bottom: 8px;
+  overflow-wrap: anywhere;
+}
+
+#product-detail-status {
+  color: #526176;
+}
+
+#selected-product-context {
+  overflow-wrap: anywhere;
+  margin-top: 0;
+}
+
+.search-result-card>div {
+  min-width: 0;
+}
+
+/* =========================================================
+   SPRINT 2 · ACTIVE PAGE PRODUCT
+   ========================================================= */
+
+.current-page-panel {
+  margin-bottom: 20px;
+}
+
+.current-page-heading-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.current-page-heading-row h2 {
+  margin-top: 2px;
+}
+
+#refresh-current-page {
+  flex: 0 0 auto;
+  padding: 7px 10px;
+}
+
+.product-detection-state {
+  position: relative;
+  overflow: hidden;
+}
+
+.product-detection-state::after {
+  content: "";
+  display: block;
+  width: 100%;
+  height: 8px;
+  margin-top: 10px;
+  border-radius: 999px;
+  background: #dfe6ef;
+  animation: loading-pulse 1.2s ease-in-out infinite;
+}
+
+#current-page-card .search-result-card {
+  margin-top: 0;
+  background: white;
+}
+
+.product-search-divider {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 20px 0;
+  color: #64748a;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+}
+
+.product-search-divider::before,
+.product-search-divider::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: #d0d9e5;
+}
