@@ -58,11 +58,7 @@
 
     <section id="product-section" class="dashboard-section active">
 
-      <section
-        id="current-page-product"
-        class="current-page-panel"
-        aria-labelledby="current-page-heading"
-      >
+      <section id="current-page-product" class="current-page-panel" aria-labelledby="current-page-heading">
 
         <div class="section-heading current-page-heading-row">
 
@@ -76,23 +72,18 @@
             </h2>
           </div>
 
-          <button
-            id="refresh-current-page"
-            class="secondary-button"
-            type="button"
-          >
+          <button id="refresh-current-page" class="secondary-button" type="button">
             Refresh
           </button>
 
         </div>
 
+        <p class="current-page-help muted">
+          Opens with the product name, image, retailer, and current price detected from this tab.
+        </p>
 
-        <div
-          id="current-page-loading"
-          class="card product-detection-state"
-          role="status"
-          aria-live="polite"
-        >
+
+        <div id="current-page-loading" class="card product-detection-state" role="status" aria-live="polite">
           <p>
             Reading product information from the current page...
           </p>
@@ -104,13 +95,7 @@
         </div>
 
 
-        <div
-          id="current-page-error"
-          class="card error-card"
-          role="status"
-          aria-live="polite"
-          hidden
-        >
+        <div id="current-page-error" class="card error-card" role="status" aria-live="polite" hidden>
           <p id="current-page-error-message">
             Product information is unavailable on this page.
           </p>
@@ -143,14 +128,8 @@
             Product name or link
           </label>
 
-          <input
-            id="search-query"
-            name="query"
-            type="text"
-            placeholder="e.g. Example Product or a saved product URL"
-            aria-describedby="search-help"
-            autocomplete="off"
-          >
+          <input id="search-query" name="query" type="text" placeholder="e.g. Example Product or a saved product URL"
+            aria-describedby="search-help" autocomplete="off">
 
           <p id="search-help">
             Search products saved in the database by product name or saved product link.
@@ -163,80 +142,44 @@
         </form>
 
 
-        <section
-          id="search-results"
-          aria-labelledby="search-results-heading"
-        >
+        <section id="search-results" aria-labelledby="search-results-heading">
 
           <h3 id="search-results-heading">
             Search results
           </h3>
 
-          <p
-            id="search-status"
-            role="status"
-            aria-live="polite"
-          >
+          <p id="search-status" role="status" aria-live="polite">
             Your search results will appear here.
           </p>
 
-          <button
-            id="search-retry"
-            type="button"
-            hidden
-          >
+          <button id="search-retry" type="button" hidden>
             Retry search
           </button>
 
-          <ul
-            id="search-results-list"
-            aria-busy="false"
-          ></ul>
+          <ul id="search-results-list" aria-busy="false"></ul>
 
         </section>
 
       </section>
 
 
-      <section
-        id="selected-product"
-        aria-labelledby="selected-product-heading"
-        hidden
-      >
+      <section id="selected-product" aria-labelledby="selected-product-heading" hidden>
 
-        <button
-          id="back-to-results"
-          class="secondary-button"
-          type="button"
-        >
+        <button id="back-to-results" class="secondary-button" type="button">
           Back to results
         </button>
 
-        <h2
-          id="selected-product-heading"
-          tabindex="-1"
-        >
+        <h2 id="selected-product-heading" tabindex="-1">
           Product details
         </h2>
 
-        <p
-          id="product-detail-status"
-          role="status"
-          aria-live="polite"
-        ></p>
+        <p id="product-detail-status" role="status" aria-live="polite"></p>
 
-        <button
-          id="product-detail-retry"
-          type="button"
-          hidden
-        >
+        <button id="product-detail-retry" type="button" hidden>
           Retry product
         </button>
 
-        <div
-          id="product-detail-content"
-          aria-busy="false"
-        ></div>
+        <div id="product-detail-content" aria-busy="false"></div>
 
       </section>
 
@@ -411,11 +354,7 @@
           </div>
 
 
-          <div
-            id="review-warning"
-            class="warning"
-            hidden
-          ></div>
+          <div id="review-warning" class="warning" hidden></div>
 
         </div>
 
@@ -431,20 +370,13 @@
       </div>
 
 
-      <div
-        id="error-state"
-        class="card error-card"
-        hidden
-      >
+      <div id="error-state" class="card error-card" hidden>
 
         <p id="error-message">
           Unable to load review information.
         </p>
 
-        <button
-          id="retry-review"
-          type="button"
-        >
+        <button id="retry-review" type="button">
           Retry
         </button>
 
@@ -508,19 +440,13 @@
           Price History
         </h3>
 
-        <div
-          id="price-history"
-          class="price-placeholder"
-        >
+        <div id="price-history" class="price-placeholder">
 
           <p id="price-history-empty">
             Search for and select a product to view sample price history.
           </p>
 
-          <ul
-            id="price-history-list"
-            hidden
-          ></ul>
+          <ul id="price-history-list" hidden></ul>
 
         </div>
 
@@ -538,21 +464,13 @@
           SYSTEM STATUS
         </span>
 
-        <p
-          id="connection"
-          role="status"
-          aria-live="polite"
-        >
+        <p id="connection" role="status" aria-live="polite">
           Checking connection...
         </p>
 
       </div>
 
-      <button
-        id="check"
-        class="secondary-button"
-        type="button"
-      >
+      <button id="check" class="secondary-button" type="button">
         Check
       </button>
 

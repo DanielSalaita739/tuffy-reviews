@@ -424,7 +424,7 @@ button:focus-visible {
 }
 
 
-.search-result-card > div {
+.search-result-card>div {
   min-width: 0;
 }
 
