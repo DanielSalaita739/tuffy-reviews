@@ -225,7 +225,8 @@ async function loadCurrentPageProduct() {
     currentPageCard.append(
       renderProduct(
         result.product,
-        false
+        false,
+        { compact: true }
       )
     );
 
@@ -281,8 +282,11 @@ let searchVersion = 0;
 
 function renderProduct(
   product,
-  selectable = true
+  selectable = true,
+  options = {}
 ) {
+  const compact =
+    options.compact === true;
   const item =
     document.createElement("li");
 
@@ -446,24 +450,27 @@ function renderProduct(
   }
 
 
-  const rating =
-    document.createElement("p");
-
-  rating.textContent =
-    product.rating == null
-      ? "Rating unavailable"
-      : `Rating: ${product.rating} / 5`;
-
-
   details.append(
     name,
     retailer,
-    price,
-    rating
+    price
   );
 
 
-  if (!selectable) {
+  if (!compact) {
+    const rating =
+      document.createElement("p");
+
+    rating.textContent =
+      product.rating == null
+        ? "Rating unavailable"
+        : `Rating: ${product.rating} / 5`;
+
+    details.append(rating);
+  }
+
+
+  if (!selectable && !compact) {
     const extraFields = [
       [
         "Product ID",
@@ -488,9 +495,8 @@ function renderProduct(
         document.createElement("p");
 
       field.textContent =
-        `${label}: ${
-          value ||
-          "Unavailable"
+        `${label}: ${value ||
+        "Unavailable"
         }`;
 
       details.append(field);
@@ -607,11 +613,10 @@ async function search() {
 
     searchStatus.textContent =
       matches.length
-        ? `${matches.length} product${
-            matches.length === 1
-              ? ""
-              : "s"
-          } found.`
+        ? `${matches.length} product${matches.length === 1
+          ? ""
+          : "s"
+        } found.`
         : "No matching products found. Try another name or a saved product link.";
   } catch (error) {
     if (
@@ -906,8 +911,8 @@ function formatDemoPrice(value) {
   return value == null
     ? "Unavailable"
     : demoCurrencyFormatter.format(
-        value
-      );
+      value
+    );
 }
 
 
@@ -1126,8 +1131,8 @@ function renderDemoReviewAnalysis(
       insights.pros.length
         ? insights.pros
         : [
-            "No pros recorded yet."
-          ]
+          "No pros recorded yet."
+        ]
     ).map(createListItem)
   );
 
@@ -1137,8 +1142,8 @@ function renderDemoReviewAnalysis(
       insights.cons.length
         ? insights.cons
         : [
-            "No cons recorded yet."
-          ]
+          "No cons recorded yet."
+        ]
     ).map(createListItem)
   );
 
@@ -1328,7 +1333,7 @@ analysisRetryButton.addEventListener(
       void loadReviewAnalysis(
         state.productId,
         state.productName ||
-          ""
+        ""
       );
     }
   }
@@ -1491,7 +1496,7 @@ productSelection.subscribe(
       void loadReviewAnalysis(
         state.productId,
         state.productName ||
-          ""
+        ""
       );
     }
   }
