@@ -61,3 +61,7 @@ export function trustMessage(score, suspiciousPercentage) {
     ? "Review reliability is low in the current sample."
     : `Review reliability is low. About ${suspiciousPercentage}% of reviews were flagged for additional review.`;
 }
+
+export function hasDemoInsights(productId) {
+  return Object.hasOwn(demoInsights, productId);
+}

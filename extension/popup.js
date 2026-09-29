@@ -1,9 +1,11 @@
 import "./review-connection.js";
 import { request } from "./api.js";
+import { normalizeAnalysis, analysisWarnings } from "./analysis-data.mjs";
 import { detectActivePageProduct } from "./active-page-product.mjs";
 
 import {
   getProductInsights,
+  hasDemoInsights,
   lowestPrice,
   trustMessage
 } from "./sprint2-dashboard.mjs";
@@ -1008,169 +1010,53 @@ function renderDemoPricing(
    REVIEW INTELLIGENCE RENDERING
    ========================================================= */
 
-function renderReviewAnalysis(
-  data
-) {
-  analysisProductName.textContent =
-    data.productName;
-
-  reviewProductName.textContent =
-    data.productName;
-
-  trustScoreBadge.textContent =
-    `${data.trustScore}%`;
-
-  applyTrustScoreStyle(
-    data.trustScore
-  );
-
-  reviewSummaryText.textContent =
-    data.summary;
-
-
-  prosList.replaceChildren(
-    ...data.pros
-      .slice(0, 3)
-      .map(createListItem)
-  );
-
-
-  consList.replaceChildren(
-    ...data.cons
-      .slice(0, 3)
-      .map(createListItem)
-  );
-
-
-  const warnings = [];
-
-
-  if (
-    data.totalReviews < 5
-  ) {
-    warnings.push(
-      "Low confidence: fewer than five reviews are available."
-    );
-  }
-
-
-  warnings.push(
-    trustMessage(
-      data.trustScore,
-      data.suspiciousReviewPercentage
-    )
-  );
-
-
-  reviewWarning.textContent =
-    warnings.join(" ");
-
-  reviewWarning.hidden =
-    warnings.length === 0;
+function showSampleAnalysis(message = "") {
+  document.querySelectorAll(".review-preview-label").forEach(label => {
+    label.textContent = message;
+    label.hidden = !message;
+  });
 }
 
-
-/* =========================================================
-   SPRINT 2 DEMO FALLBACK
-   ========================================================= */
-
-function isDemoProduct(
-  productId
-) {
-  return (
-    typeof productId === "string" &&
-    productId.startsWith(
-      "DEMO-"
-    )
-  );
+function renderAnalysisList(list, items, missing) {
+  list.replaceChildren(...(items.length ? items : [missing]).map(createListItem));
 }
 
+function renderReviewAnalysis(data, sampleMessage = "") {
+  analysisProductName.textContent = data.productName;
+  reviewProductName.textContent = data.productName;
+  trustScoreBadge.textContent = data.trustScore == null ? "N/A" : `${data.trustScore}%`;
+  applyTrustScoreStyle(data.trustScore);
+  reviewSummaryText.textContent = data.summary;
+  document.getElementById("analysis-summary").textContent = data.summary;
+  document.getElementById("analysis-sentiment").textContent = data.sentiment || "Not provided";
+  document.getElementById("analysis-confidence").textContent = data.confidence || "Not provided";
+  document.getElementById("analysis-review-count").textContent = data.totalReviews ?? "Not provided";
+  renderAnalysisList(prosList, data.pros, "No pros provided.");
+  renderAnalysisList(consList, data.cons, "No cons provided.");
+  renderAnalysisList(document.getElementById("analysis-pros"), data.pros, "No pros provided.");
+  renderAnalysisList(document.getElementById("analysis-cons"), data.cons, "No cons provided.");
+  const warnings = analysisWarnings(data);
+  warnings.push(trustMessage(data.trustScore, data.suspiciousReviewPercentage));
+  reviewWarning.textContent = warnings.join(" ");
+  reviewWarning.hidden = warnings.length === 0;
+  showSampleAnalysis(sampleMessage);
+}
 
-function renderDemoReviewAnalysis(
-  productId,
-  productName
-) {
-  const insights =
-    getProductInsights(
-      productId
-    );
+function isDemoProduct(productId) {
+  return typeof productId === "string" && productId.startsWith("DEMO-");
+}
 
-  const displayName =
-    productName ||
-    productId;
-
-
-  analysisProductName.textContent =
-    displayName;
-
-  reviewProductName.textContent =
-    displayName;
-
-
-  if (
-    insights.trustScore == null
-  ) {
-    trustScoreBadge.textContent =
-      "N/A";
-  } else {
-    trustScoreBadge.textContent =
-      `${insights.trustScore}%`;
-  }
-
-
-  applyTrustScoreStyle(
-    insights.trustScore
-  );
-
-
-  reviewSummaryText.textContent =
-    insights.reviewSummary;
-
-
-  prosList.replaceChildren(
-    ...(
-      insights.pros.length
-        ? insights.pros
-        : [
-          "No pros recorded yet."
-        ]
-    ).map(createListItem)
-  );
-
-
-  consList.replaceChildren(
-    ...(
-      insights.cons.length
-        ? insights.cons
-        : [
-          "No cons recorded yet."
-        ]
-    ).map(createListItem)
-  );
-
-
-  reviewWarning.textContent =
-    trustMessage(
-      insights.trustScore,
-      insights.suspiciousReviewPercentage
-    );
-
-  reviewWarning.hidden =
-    false;
-
-
-  renderDemoPricing(
-    productId
-  );
-
-
-  showAnalysisState(
-    "success"
-  );
-
-  showReviewsState(
-    "success"
-  );
+function renderDemoReviewAnalysis(productId, productName) {
+  const insights = getProductInsights(productId);
+  const data = normalizeAnalysis({ productId, productName: productName || productId,
+    trustScore: insights.trustScore,
+    suspiciousReviewPercentage: insights.suspiciousReviewPercentage,
+    summary: insights.reviewSummary, pros: insights.pros, cons: insights.cons,
+    isSample: true }, productId);
+  renderReviewAnalysis(data, "Built-in sample analysis — no stored analysis is available for this demo product.");
+  renderDemoPricing(productId);
+  showAnalysisState("success");
+  showReviewsState("success");
 }
 
 
@@ -1201,6 +1087,8 @@ async function loadReviewAnalysis(
   const version =
     ++reviewVersion;
 
+  showSampleAnalysis();
+
   showAnalysisState(
     "loading"
   );
@@ -1227,38 +1115,9 @@ async function loadReviewAnalysis(
     }
 
 
-    if (
-      !data ||
-      typeof data !== "object" ||
-      data.productId !== productId ||
-      typeof data.productName !== "string" ||
-      !Number.isInteger(
-        data.trustScore
-      ) ||
-      !Number.isInteger(
-        data.suspiciousReviewPercentage
-      ) ||
-      !Number.isInteger(
-        data.totalReviews
-      ) ||
-      typeof data.confidence !== "string" ||
-      typeof data.summary !== "string" ||
-      !Array.isArray(
-        data.pros
-      ) ||
-      !Array.isArray(
-        data.cons
-      )
-    ) {
-      throw new Error(
-        "Review analysis data is invalid for this product."
-      );
-    }
-
-
-    renderReviewAnalysis(
-      data
-    );
+    const analysis = normalizeAnalysis(data, productId);
+    const sample = analysis.isSample === true || productSelection.getState().product?.isDemo === true;
+    renderReviewAnalysis(analysis, sample ? "Sample product analysis — demonstration data, not a live assessment." : "");
 
 
     if (
@@ -1288,19 +1147,17 @@ async function loadReviewAnalysis(
     }
 
 
-    if (
-      isDemoProduct(
-        productId
-      )
-    ) {
-      renderDemoReviewAnalysis(
-        productId,
-        productName
-      );
-
+    if (error.status === 404) {
+      if (productSelection.getState().product?.isDemo === true && hasDemoInsights(productId)) {
+        renderDemoReviewAnalysis(productId, productName);
+      } else {
+        document.querySelector("#analysis-empty p").textContent = "No analysis is available for this product yet.";
+        document.querySelector("#reviews-empty p").textContent = "No review summary is available for this product yet.";
+        showAnalysisState("empty");
+        showReviewsState("empty");
+      }
       return;
     }
-
 
     errorMessage.textContent =
       error.message ||
@@ -1333,7 +1190,7 @@ analysisRetryButton.addEventListener(
     ) {
       void loadReviewAnalysis(
         state.productId,
-        state.productName ||
+        state.product?.productName ||
         ""
       );
     }
@@ -1361,6 +1218,9 @@ void loadCurrentPageProduct();
 productSelection.subscribe(
   (state) => {
     reviewVersion++;
+    for (const id of ["analysis-summary", "analysis-sentiment", "analysis-confidence", "analysis-review-count", "analysis-pros", "analysis-cons"]) {
+      document.getElementById(id).replaceChildren();
+    }
 
 
     showAnalysisState(
@@ -1496,7 +1356,7 @@ productSelection.subscribe(
 
       void loadReviewAnalysis(
         state.productId,
-        state.productName ||
+        state.product?.productName ||
         ""
       );
     }

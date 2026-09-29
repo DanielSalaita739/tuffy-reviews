@@ -9,6 +9,7 @@ import argparse
 import json
 import os
 from pathlib import Path
+from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
@@ -39,6 +40,8 @@ class SampleAnalysis(BaseModel):
     total_reviews: int = Field(
         ge=0,
     )
+
+    sentiment: Literal["positive", "negative", "neutral", "mixed"] | None = None
 
     confidence: str
 
@@ -97,9 +100,10 @@ def seed_sample_analysis(db_path):
                 confidence,
                 summary,
                 pros_json,
-                cons_json
+                cons_json,
+                sentiment
             )
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
 
             ON CONFLICT(product_id) DO UPDATE SET
                 trust_score = excluded.trust_score,
@@ -109,7 +113,8 @@ def seed_sample_analysis(db_path):
                 confidence = excluded.confidence,
                 summary = excluded.summary,
                 pros_json = excluded.pros_json,
-                cons_json = excluded.cons_json
+                cons_json = excluded.cons_json,
+                sentiment = COALESCE(excluded.sentiment, analyses.sentiment)
             """,
             (
                 analysis.product_id,
@@ -120,6 +125,7 @@ def seed_sample_analysis(db_path):
                 analysis.summary,
                 json.dumps(analysis.pros),
                 json.dumps(analysis.cons),
+                analysis.sentiment,
             ),
         )
 
