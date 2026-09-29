@@ -2,7 +2,7 @@
 
 **Extension → FastAPI → SQLite**. The popup checks connectivity through `GET /health`, which queries SQLite before reporting success.
 
-The search form retrieves stored products by name or saved URL. Select a result to open its basic information in the existing dashboard. Connecting the selected product to reviews/analysis is separate work. The proposed analysis JSON is saved in `contracts/analysis.example.json`.
+The search form retrieves stored products by name or saved URL. Select a result to open its basic information in the existing dashboard. The selected Product ID also loads saved reviews and the existing Review Intelligence analysis. The proposed analysis JSON is saved in `contracts/analysis.example.json`.
 
 ## Start the API
 
@@ -26,6 +26,10 @@ Startup creates `backend/data/tuffy.sqlite3` with the starter tables if needed. 
 With the virtual environment activated, run `python -m backend.seed_product` from the repository root. This stores the proposed shared sample **Example Product / P12345** in SQLite and safely adds missing image/rating columns to older databases. Repeating the command does not create a duplicate or overwrite existing non-null product details.
 
 See [product information](docs/PRODUCT-INFORMATION.md) for the field definitions, missing-value rules, and team confirmation needed for the shared product choice. See [database search](docs/PRODUCT-SEARCH.md) for the API contract and matching rules.
+
+## Connect the shared sample to reviews
+
+Run `python -m backend.seed_reviews` to save four sample reviews using the existing Review Aggregation functions. This preserves existing review records. Select **Example Product**, then open **Reviews** to see individual reviews with their text, rating, source, and date, along with loading, empty, and retry states. See [product reviews](docs/PRODUCT-REVIEWS.md) for the API contract, setup, and tests.
 
 ## Load the extension
 
@@ -51,7 +55,7 @@ Search **Example Product** or its saved URL to see the database result. Click it
 
 ## Automated Product Search Tests
 
-Run `python -m pytest backend/tests/test_product_search.py -v` to test the real search API with temporary SQLite databases. `npm run test:search` runs the retained standalone sample-search tests and the dashboard selection-state tests. See [search test instructions](docs/PRODUCT-SEARCH.md#automated-search-tests) for details.
+Run `python -m pytest backend/tests/test_product_search.py -v` to test the real search API with temporary SQLite databases. `npm run test:search` runs the retained standalone sample-search tests and the dashboard selection, review-connection, and extension syntax tests. See [search test instructions](docs/PRODUCT-SEARCH.md#automated-search-tests) for details.
 
 The shared **Tuffy Reviews CI** workflow runs the new search API tests under **Backend Tests**, alongside **Product Search Tests** and **Review Intelligence Tests**, on pull requests and pushes to `main`.
 

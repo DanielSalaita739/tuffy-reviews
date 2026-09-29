@@ -1,3 +1,4 @@
+import "./review-connection.js";
 import { request } from "./api.js";
 import { detectActivePageProduct } from "./active-page-product.mjs";
 
@@ -1229,7 +1230,7 @@ async function loadReviewAnalysis(
     if (
       !data ||
       typeof data !== "object" ||
-      typeof data.productId !== "string" ||
+      data.productId !== productId ||
       typeof data.productName !== "string" ||
       !Number.isInteger(
         data.trustScore
@@ -1250,7 +1251,7 @@ async function loadReviewAnalysis(
       )
     ) {
       throw new Error(
-        "Review analysis data is invalid."
+        "Review analysis data is invalid for this product."
       );
     }
 
@@ -1310,9 +1311,9 @@ async function loadReviewAnalysis(
       "error"
     );
 
-    showReviewsState(
-      "empty"
-    );
+    document.querySelector("#reviews-empty p").textContent =
+      "Review summary is unavailable. Saved review availability is shown above.";
+    showReviewsState("empty");
   }
 }
 
