@@ -43,6 +43,16 @@ def canonical_url(value):
         raise HTTPException(400, "Enter a valid HTTP or HTTPS product link.") from None
 
 
+def product_url_key(value):
+    """Compare Walmart item aliases while preserving possible variant parameters."""
+    host, path, query = canonical_url(value)
+    if host == "walmart.com":
+        item = re.fullmatch(r"/ip/(?:[^/]+/)?([0-9]+)", path)
+        if item:
+            path = f"/ip/{item.group(1)}"
+    return host, path, query
+
+
 def search_products(path, query):
     query = query.strip()
     if not query:
@@ -54,7 +64,7 @@ def search_products(path, query):
     is_url = bool(re.match(r"^[a-z][a-z0-9+.-]*:", query, re.I)
                   or query.lower().startswith("www.")
                   or re.match(r"^[^\s/]+\.[^\s/]+/", query))
-    target = canonical_url(query) if is_url else None
+    target = product_url_key(query) if is_url else None
     words = query.casefold().split()
     with database.connect(path) as db:
         rows = db.execute("SELECT * FROM products ORDER BY product_name, product_id").fetchall()
@@ -64,7 +74,7 @@ def search_products(path, query):
             if not row["product_url"]:
                 continue
             try:
-                if canonical_url(row["product_url"]) != target:
+                if product_url_key(row["product_url"]) != target:
                     continue
             except HTTPException:
                 continue

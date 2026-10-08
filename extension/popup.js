@@ -1,7 +1,7 @@
 import "./review-connection.js";
 import { request } from "./api.js";
 import { normalizeAnalysis, analysisWarnings } from "./analysis-data.mjs";
-import { detectActivePageProduct } from "./active-page-product.mjs";
+import { createSavedPageConnection, readActiveProductPage, watchProductPageChanges } from "./saved-page-product.mjs";
 
 import {
   getProductInsights,
@@ -199,52 +199,23 @@ function showCurrentPageState(state) {
 }
 
 
-async function loadCurrentPageProduct() {
-  showCurrentPageState(
-    "loading"
-  );
-
-  currentPageCard
-    .replaceChildren();
-
-  try {
-    const result =
-      await detectActivePageProduct();
-
-    if (
-      result.status !== "ready" ||
-      !result.product
-    ) {
-      currentPageErrorMessage.textContent =
-        "No supported product information was found on this tab. Open a product page or use the saved-product search below.";
-
-      showCurrentPageState(
-        "error"
-      );
-
-      return;
+const savedPageConnection = createSavedPageConnection({
+  readPage: readActiveProductPage,
+  findProducts: url => request(`/api/products?q=${encodeURIComponent(url)}`),
+  selection: productSelection,
+  openProduct: id => openSelectedProduct(id, refreshCurrentPageButton),
+  onState(state) {
+    currentPageCard.replaceChildren();
+    currentPageErrorMessage.textContent = state.error || "";
+    if (state.status === "ready") {
+      currentPageCard.append(renderProduct(state.product, true, { compact: true }));
     }
+    showCurrentPageState(state.status);
+  },
+});
 
-    currentPageCard.append(
-      renderProduct(
-        result.product,
-        false,
-        { compact: true }
-      )
-    );
-
-    showCurrentPageState(
-      "ready"
-    );
-  } catch (error) {
-    currentPageErrorMessage.textContent =
-      error.message ||
-      "Unable to read product information from this tab.";
-
-    showCurrentPageState(
-      "error"
-    );
-  }
+function loadCurrentPageProduct() {
+  return savedPageConnection.load();
 }
 
 
@@ -1209,6 +1180,9 @@ initializeProductDashboard({
 
 
 void loadCurrentPageProduct();
+
+const stopWatchingProductPage = watchProductPageChanges(() => { void loadCurrentPageProduct(); });
+window.addEventListener("pagehide", stopWatchingProductPage, { once: true });
 
 
 /* =========================================================
