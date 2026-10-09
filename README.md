@@ -27,6 +27,25 @@ With the virtual environment activated, run `python -m backend.seed_product` fro
 
 See [product information](docs/PRODUCT-INFORMATION.md) for the field definitions, missing-value rules, and team confirmation needed for the shared product choice. See [database search](docs/PRODUCT-SEARCH.md) for the API contract and matching rules.
 
+## Save a real product
+
+The selected product snapshot is **Logitech M185 Wireless Mouse — Swift Gray**
+from Walmart. With the virtual environment activated, run:
+
+```sh
+python -m backend.import_product backend/real_products/logitech-m185-walmart.json
+```
+
+Search **Logitech M185** in the extension afterward. The command saves the source
+details as real data and prints its
+permanent Product ID. Reimporting the same supported URL updates that record while
+preserving its linked reviews, analysis, and price history. The existing search
+finds it by name or URL.
+
+See [real product import](docs/REAL-PRODUCT-IMPORT.md) for the JSON format, missing
+value rules, source agreement, and verification steps. Importing uses supplied
+source data; it does not automatically scrape a website.
+
 ## Connect the shared sample to reviews
 
 Run `python -m backend.seed_reviews` to save four sample reviews using the existing Review Aggregation functions. This preserves existing review records. Select **Example Product**, then open **Reviews** to see individual reviews with their text, rating, source, and date, along with loading, empty, and retry states. See [product reviews](docs/PRODUCT-REVIEWS.md) for the API contract, setup, and tests.
