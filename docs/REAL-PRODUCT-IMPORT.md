@@ -30,10 +30,10 @@ Run this from the repository root with the virtual environment activated:
 python -m backend.import_product backend/real_products/logitech-m185-walmart.json
 ```
 
-Use the exact source URL above or search `Logitech M185`. The shorter Walmart
-`/ip/16207314` alias is not yet matched by the generic search rules; retailer-specific
-alias matching belongs to the webpage-to-saved-product work. Price/rating updates
-require checking the source, updating the snapshot, and importing it again.
+Use the source URL above or search `Logitech M185`. Search and the extension's
+current-page connection also recognize the shorter Walmart `/ip/16207314` alias.
+Price/rating updates require checking the source, updating the snapshot, and
+importing it again using the recorded source URL.
 
 ## Prepare another source snapshot
 
@@ -95,12 +95,15 @@ with that URL keeps its previously assigned ID, including IDs assigned by teamma
 If a teammate already has an older manually assigned ID for that URL, coordinate
 using that existing ID; the importer does not rewrite established relationships.
 
-The importer uses the same URL matching rules as search: host case, `www.`, default
-ports, trailing slashes, HTTP/HTTPS, fragments, and supported tracking parameters
-(`utm_*`, `ref`, `tag`) do not create another identity. Other query parameters are
+The importer normalizes host case, `www.`, default ports, trailing slashes,
+HTTP/HTTPS, fragments, and supported tracking parameters (`utm_*`, `ref`, `tag`)
+so those variations do not create another identity. Other query parameters are
 preserved, including product/variant identifiers. Different product paths or hosts
-remain separate even when the names match. Retailer-specific URL aliases, redirects,
-and mapping the active browser tab to its saved record are separate work.
+remain separate even when the names match. Search additionally recognizes Walmart
+short and full item URLs; the importer still uses the recorded source URL. Keep
+using that URL when reimporting, rather than importing a short alias as a new record.
+The current-page connection refuses to choose automatically if multiple saved
+records match the same page.
 
 Each import is a **complete product snapshot**: omitted or null optional fields
 clear the previous values. Include every field that is still known. This prevents
