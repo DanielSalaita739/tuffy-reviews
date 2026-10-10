@@ -10,7 +10,8 @@ import {
   trustMessage
 } from "./sprint2-dashboard.mjs";
 
-import { productSelection } from "./dashboard-state.js";
+import { productSelection, productReviews, productAnalysis } from "./dashboard-state.js";
+import { reviewCountSummary } from "./product-analysis.mjs";
 
 import {
   initializeProductDashboard,
@@ -1032,307 +1033,84 @@ function renderDemoReviewAnalysis(productId, productName) {
 
 
 /* =========================================================
-   REVIEW INTELLIGENCE API LOADING
+   SELECTED PRODUCT CONNECTIONS
    ========================================================= */
 
-let reviewVersion = 0;
+analysisRetryButton.addEventListener("click", () => void productAnalysis.retry());
 
+initializeProductDashboard({ renderProduct, showSection });
 
-async function loadReviewAnalysis(
-  productId,
-  productName = ""
-) {
-  if (!productId) {
-    showAnalysisState(
-      "empty"
-    );
-
-    showReviewsState(
-      "empty"
-    );
-
-    return;
+productSelection.subscribe(state => {
+  clearPricing();
+  if (state.status === "ready" && state.product?.isDemo === true && isDemoProduct(state.productId)) {
+    renderDemoPricing(state.productId);
   }
-
-
-  const version =
-    ++reviewVersion;
-
-  showSampleAnalysis();
-
-  showAnalysisState(
-    "loading"
-  );
-
-  showReviewsState(
-    "loading"
-  );
-
-
-  try {
-    const data =
-      await request(
-        `/api/products/${encodeURIComponent(
-          productId
-        )}/analysis`
-      );
-
-
-    if (
-      version !==
-      reviewVersion
-    ) {
-      return;
-    }
-
-
-    const analysis = normalizeAnalysis(data, productId);
-    const sample = analysis.isSample === true || productSelection.getState().product?.isDemo === true;
-    renderReviewAnalysis(analysis, sample ? "Sample product analysis — demonstration data, not a live assessment." : "");
-
-
-    if (
-      isDemoProduct(
-        productId
-      )
-    ) {
-      renderDemoPricing(
-        productId
-      );
-    }
-
-
-    showAnalysisState(
-      "success"
-    );
-
-    showReviewsState(
-      "success"
-    );
-  } catch (error) {
-    if (
-      version !==
-      reviewVersion
-    ) {
-      return;
-    }
-
-
-    if (error.status === 404) {
-      if (productSelection.getState().product?.isDemo === true && hasDemoInsights(productId)) {
-        renderDemoReviewAnalysis(productId, productName);
-      } else {
-        document.querySelector("#analysis-empty p").textContent = "No analysis is available for this product yet.";
-        document.querySelector("#reviews-empty p").textContent = "No review summary is available for this product yet.";
-        showAnalysisState("empty");
-        showReviewsState("empty");
-      }
-      return;
-    }
-
-    errorMessage.textContent =
-      error.message ||
-      "Unable to load review information.";
-
-
-    showAnalysisState(
-      "error"
-    );
-
-    document.querySelector("#reviews-empty p").textContent =
-      "Review summary is unavailable. Saved review availability is shown above.";
-    showReviewsState("empty");
-  }
-}
-
-
-/* =========================================================
-   REVIEW INTELLIGENCE RETRY
-   ========================================================= */
-
-analysisRetryButton.addEventListener(
-  "click",
-  () => {
-    const state =
-      productSelection.getState();
-
-    if (
-      state.productId
-    ) {
-      void loadReviewAnalysis(
-        state.productId,
-        state.product?.productName ||
-        ""
-      );
-    }
-  }
-);
-
-
-/* =========================================================
-   PRODUCT DASHBOARD INITIALIZATION
-   ========================================================= */
-
-initializeProductDashboard({
-  renderProduct,
-  showSection
 });
 
+function renderReviewCounts() {
+  const message = reviewCountSummary(productReviews.getState(), productAnalysis.getState());
+  document.querySelectorAll(".review-count-comparison").forEach(element => {
+    element.textContent = message;
+    element.hidden = !message;
+  });
+}
+
+productReviews.subscribe(renderReviewCounts);
+productAnalysis.subscribe(state => {
+  // Clear old findings on loading, selection changes, errors, and Back.
+  for (const id of ["analysis-summary", "analysis-sentiment", "analysis-confidence",
+    "analysis-review-count", "analysis-pros", "analysis-cons"]) {
+    document.getElementById(id).replaceChildren();
+  }
+  for (const element of [analysisProductName, reviewProductName, reviewSummaryText,
+    prosList, consList, reviewWarning, errorMessage]) element.replaceChildren();
+  trustScoreBadge.textContent = "--";
+  trustScoreBadge.classList.remove("trust-high", "trust-medium", "trust-low");
+  reviewWarning.hidden = true;
+  showSampleAnalysis();
+  showAnalysisState("empty");
+  showReviewsState("empty");
+  renderReviewCounts();
+
+  const selected = productSelection.getState();
+  const analysisText = document.querySelector("#analysis-empty p");
+  const summaryText = document.querySelector("#reviews-empty p");
+  switch (state.status) {
+    case "ready": {
+      const sample = state.analysis.isSample === true || selected.product?.isDemo === true;
+      renderReviewAnalysis(state.analysis, sample ? "Sample product analysis — demonstration data, not a live assessment." : "");
+      showAnalysisState("success");
+      showReviewsState("success");
+      break;
+    }
+    case "loading":
+      showAnalysisState("loading");
+      showReviewsState("loading");
+      break;
+    case "waiting":
+      analysisText.textContent = "Waiting for the selected product to load.";
+      summaryText.textContent = "Waiting for the selected product to load.";
+      break;
+    case "empty":
+      if (selected.product?.isDemo === true && hasDemoInsights(state.productId)) {
+        renderDemoReviewAnalysis(state.productId, selected.product.productName);
+      } else {
+        analysisText.textContent = "No analysis is available for this product yet.";
+        summaryText.textContent = "No review summary is available for this product yet. Saved reviews are shown above when available.";
+      }
+      break;
+    case "error":
+      errorMessage.textContent = state.error;
+      analysisRetryButton.hidden = selected.status !== "ready";
+      showAnalysisState("error");
+      summaryText.textContent = "Review summary is unavailable. Saved review availability is shown above. Open Analysis to see the error and retry.";
+      break;
+    default:
+      analysisText.textContent = "Search for a product to begin review analysis.";
+      summaryText.textContent = "Search for a product to view review information.";
+  }
+});
 
 void loadCurrentPageProduct();
-
 const stopWatchingProductPage = watchProductPageChanges(() => { void loadCurrentPageProduct(); });
 window.addEventListener("pagehide", stopWatchingProductPage, { once: true });
-
-
-/* =========================================================
-   SELECTED PRODUCT → REVIEW INTELLIGENCE
-   ========================================================= */
-
-productSelection.subscribe(
-  (state) => {
-    reviewVersion++;
-    for (const id of ["analysis-summary", "analysis-sentiment", "analysis-confidence", "analysis-review-count", "analysis-pros", "analysis-cons"]) {
-      document.getElementById(id).replaceChildren();
-    }
-
-
-    showAnalysisState(
-      "empty"
-    );
-
-    showReviewsState(
-      "empty"
-    );
-
-
-    analysisProductName
-      .replaceChildren();
-
-    reviewProductName
-      .replaceChildren();
-
-    reviewSummaryText
-      .replaceChildren();
-
-    prosList
-      .replaceChildren();
-
-    consList
-      .replaceChildren();
-
-    reviewWarning
-      .replaceChildren();
-
-    errorMessage
-      .replaceChildren();
-
-
-    trustScoreBadge.textContent =
-      "--";
-
-    trustScoreBadge.classList.remove(
-      "trust-high",
-      "trust-medium",
-      "trust-low"
-    );
-
-    reviewWarning.hidden =
-      true;
-
-
-    clearPricing();
-
-
-    document
-      .querySelectorAll(
-        ".review-preview-label"
-      )
-      .forEach(
-        (label) => {
-          label.hidden =
-            true;
-        }
-      );
-
-
-    const reviewsEmptyText =
-      document.querySelector(
-        "#reviews-empty p"
-      );
-
-    const analysisEmptyText =
-      document.querySelector(
-        "#analysis-empty p"
-      );
-
-
-    if (
-      state.status === "idle"
-    ) {
-      reviewsEmptyText.textContent =
-        "Search for a product to view review information.";
-
-      analysisEmptyText.textContent =
-        "Search for a product to begin review analysis.";
-
-      return;
-    }
-
-
-    if (
-      state.status === "loading"
-    ) {
-      reviewsEmptyText.textContent =
-        "Waiting for the selected product to load.";
-
-      analysisEmptyText.textContent =
-        "Waiting for the selected product to load.";
-
-      return;
-    }
-
-
-    if (
-      state.status === "error"
-    ) {
-      reviewsEmptyText.textContent =
-        "Review information is unavailable for this product.";
-
-      analysisEmptyText.textContent =
-        "Analysis is unavailable for this product.";
-
-      return;
-    }
-
-
-    if (
-      state.status === "ready" &&
-      state.productId
-    ) {
-      reviewsEmptyText.textContent =
-        "Loading review information…";
-
-      analysisEmptyText.textContent =
-        "Loading review analysis…";
-
-
-      if (
-        isDemoProduct(
-          state.productId
-        )
-      ) {
-        renderDemoPricing(
-          state.productId
-        );
-      }
-
-
-      void loadReviewAnalysis(
-        state.productId,
-        state.product?.productName ||
-        ""
-      );
-    }
-  }
-);
