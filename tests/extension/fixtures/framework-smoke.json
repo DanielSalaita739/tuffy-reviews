@@ -1,0 +1,10 @@
+{
+  "product": {
+    "name": "Sprint 3 Test Product",
+    "price": 49.99
+  },
+  "reviews": {
+    "rating": 9,
+    "summary": "Framework fixture used to verify local mock-data support."
+  }
+}
