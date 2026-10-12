@@ -571,3 +571,41 @@ def test_negative_price_boundaries(price):
         match="price cannot be negative",
     ):
         validate_price_observation(observation)
+
+
+@pytest.mark.parametrize(
+    "previous_price, new_price, expected",
+    [
+        (20.00, 25.00, True),   # Price increase
+        (20.00, 15.00, True),   # Price decrease
+        (20.00, 20.00, False),  # No change
+        (0.00, 10.00, True),    # Zero to positive
+        (10.00, 0.00, True),    # Positive to zero
+        (0.00, 0.00, False),    # Zero remains unchanged
+    ],
+)
+def test_price_change_scenarios(
+    previous_price,
+    new_price,
+    expected,
+):
+    records = [
+        PriceRecord(
+            id="PR001",
+            product_id="P12345",
+            retailer_id="R001",
+            price=previous_price,
+            currency="USD",
+            captured_at=datetime(2026, 10, 10),
+        )
+    ]
+
+    observation = PriceObservation(
+        product_id="P12345",
+        retailer_id="R001",
+        price=new_price,
+        currency="USD",
+        captured_at=datetime(2026, 10, 12),
+    )
+
+    assert has_price_changed(observation, records) is expected
