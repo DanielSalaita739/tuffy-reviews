@@ -528,3 +528,46 @@ def test_exact_duplicate_observation_is_not_saved(db):
 
     assert result is False
     assert len(records) == 1
+
+@pytest.mark.parametrize(
+    "price, expected",
+    [
+        (0.00, True),
+        (0.01, True),
+        (19.99, True),
+        (999999.99, True),
+    ],
+)
+def test_valid_price_boundaries(price, expected):
+    observation = PriceObservation(
+        product_id="P12345",
+        retailer_id="R001",
+        price=price,
+        currency="USD",
+        captured_at=datetime(2026, 10, 12),
+    )
+
+    assert validate_price_observation(observation) is expected
+
+@pytest.mark.parametrize(
+    "price",
+    [
+        -0.01,
+        -1.00,
+        -999999.99,
+    ],
+)
+def test_negative_price_boundaries(price):
+    observation = PriceObservation(
+        product_id="P12345",
+        retailer_id="R001",
+        price=price,
+        currency="USD",
+        captured_at=datetime(2026, 10, 12),
+    )
+
+    with pytest.raises(
+        ValueError,
+        match="price cannot be negative",
+    ):
+        validate_price_observation(observation)
