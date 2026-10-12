@@ -2,8 +2,8 @@
   "name": "tuffy-reviews",
   "private": true,
   "scripts": {
-    "test": "node --test tests/product-search.test.mjs tests/product-selection.test.mjs tests/product-reviews.test.mjs tests/product-analysis.test.mjs tests/saved-page-product.test.mjs tests/extension-syntax.test.mjs",
-    "test:search": "node --test tests/product-search.test.mjs tests/product-selection.test.mjs tests/product-reviews.test.mjs tests/product-analysis.test.mjs tests/saved-page-product.test.mjs tests/extension-syntax.test.mjs",
+    "test": "node --test tests/product-search.test.mjs tests/product-selection.test.mjs tests/product-reviews.test.mjs tests/product-analysis.test.mjs tests/product-refresh.test.mjs tests/saved-page-product.test.mjs tests/extension-syntax.test.mjs",
+    "test:search": "node --test tests/product-search.test.mjs tests/product-selection.test.mjs tests/product-reviews.test.mjs tests/product-analysis.test.mjs tests/product-refresh.test.mjs tests/saved-page-product.test.mjs tests/extension-syntax.test.mjs",
     "test:intelligence": "node --test tests/review-intelligence.test.mjs tests/analysis-data.test.mjs"
   }
 }
