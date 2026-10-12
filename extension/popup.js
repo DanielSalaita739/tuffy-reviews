@@ -1,3 +1,4 @@
+import { createProductRefresh, bindProductRefresh } from "./product-refresh.mjs";
 import "./review-connection.js";
 import { request } from "./api.js";
 import { normalizeAnalysis, analysisWarnings } from "./analysis-data.mjs";
@@ -1114,3 +1115,9 @@ productAnalysis.subscribe(state => {
 void loadCurrentPageProduct();
 const stopWatchingProductPage = watchProductPageChanges(() => { void loadCurrentPageProduct(); });
 window.addEventListener("pagehide", stopWatchingProductPage, { once: true });
+
+// Both tabs refresh the same selected product and share progress feedback.
+const productRefresh = createProductRefresh(productSelection, productReviews, productAnalysis);
+bindProductRefresh(productRefresh,
+  [...document.querySelectorAll(".refresh-product-data")],
+  [...document.querySelectorAll(".product-refresh-status")]);
