@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
-  "name": "TuffyReviews — Sprint 2",
-  "version": "0.2.0",
-  "description": "Sprint 2 product dashboard with active-page detection, database-backed product search, review intelligence, pricing insights, loading, and error states.",
+  "name": "TuffyReviews — Sprint 3",
+  "version": "0.3.0",
+  "description": "Sprint 3 product dashboard with saved real products, webpage matching, and review and analysis refresh.",
   "action": {
     "default_popup": "popup.html",
     "default_title": "TuffyReviews"
