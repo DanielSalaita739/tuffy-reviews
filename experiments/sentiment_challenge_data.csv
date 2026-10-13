@@ -1,0 +1,31 @@
+text,label
+"The headphones are absolutely fantastic.",positive
+"The battery lasts longer than advertised.",positive
+"Sound quality is surprisingly good for the price.",positive
+"I have used this every day without any problems.",positive
+"The build quality exceeded my expectations.",positive
+"The product is not bad at all.",positive
+"Setup was straightforward and everything works well.",positive
+"I was skeptical, but this turned out to be excellent.",positive
+"The packaging arrived undamaged.",neutral
+"The device has three buttons.",neutral
+"I purchased the product last month.",neutral
+"The headphones connect through Bluetooth.",neutral
+"The package includes a USB cable.",neutral
+"The product is available in black and white.",neutral
+"The item weighs approximately 200 grams.",neutral
+"The device arrived on Tuesday.",neutral
+"The battery stopped working after two days.",negative
+"The product is nowhere near as good as advertised.",negative
+"I regret buying this.",negative
+"The sound is distorted at higher volumes.",negative
+"The materials feel cheap and unreliable.",negative
+"The headphones are not comfortable.",negative
+"Customer support never responded to my complaint.",negative
+"The device frequently disconnects during use.",negative
+"The sound quality is great, but the battery life is terrible.",mixed
+"I love the design, although the performance is disappointing.",mixed
+"The headphones are comfortable, but the microphone is awful.",mixed
+"Excellent value for money, but the product feels fragile.",mixed
+"The battery lasts all day, although charging is very slow.",mixed
+"Good sound quality, but the connection drops frequently.",mixed
