@@ -1,3 +1,4 @@
+
 <!doctype html>
 <html lang="en">
 
@@ -58,7 +59,10 @@
 
     <section id="product-section" class="dashboard-section active">
 
-      <section id="current-page-product" class="current-page-panel" aria-labelledby="current-page-heading">
+      <!-- CURRENT PAGE DETECTION AT TOP -->
+
+      <section id="current-page-product" class="current-page-panel"
+        aria-labelledby="current-page-heading">
 
         <div class="section-heading current-page-heading-row">
 
@@ -79,23 +83,23 @@
         </div>
 
         <p class="current-page-help muted">
-          Opens the saved dashboard for a supported Walmart product page. Details and prices come from the saved record and may differ from the live page.
+          Opens the saved dashboard for a supported Walmart product page.
+          Details and prices come from the saved record and may differ from the live page.
         </p>
 
-
-        <div id="current-page-loading" class="card product-detection-state" role="status" aria-live="polite">
+        <div id="current-page-loading" class="card product-detection-state"
+          role="status" aria-live="polite">
           <p>
             Finding the saved product for this page...
           </p>
         </div>
 
-
         <div id="current-page-result" hidden>
           <div id="current-page-card"></div>
         </div>
 
-
-        <div id="current-page-error" class="card error-card" role="status" aria-live="polite" hidden>
+        <div id="current-page-error" class="card error-card"
+          role="status" aria-live="polite" hidden>
           <p id="current-page-error-message">
             Product information is unavailable on this page.
           </p>
@@ -111,6 +115,8 @@
       </div>
 
 
+      <!-- PRODUCT SEARCH -->
+
       <section id="product-search" aria-labelledby="search-heading">
 
         <h2 id="search-heading">
@@ -121,14 +127,14 @@
           Enter a product name or paste a product link.
         </p>
 
-
         <form id="search-form">
 
           <label for="search-query">
             Product name or link
           </label>
 
-          <input id="search-query" name="query" type="text" placeholder="e.g. Example Product or a saved product URL"
+          <input id="search-query" name="query" type="text"
+            placeholder="e.g. Example Product or a saved product URL"
             aria-describedby="search-help" autocomplete="off">
 
           <p id="search-help">
@@ -163,6 +169,8 @@
       </section>
 
 
+      <!-- SELECTED PRODUCT -->
+
       <section id="selected-product" aria-labelledby="selected-product-heading" hidden>
 
         <button id="back-to-results" class="secondary-button" type="button">
@@ -191,11 +199,6 @@
          ===================================================== -->
 
     <section id="reviews-section" class="dashboard-section">
-      <div class="card">
-        <button class="refresh-product-data secondary-button" type="button" disabled>Refresh reviews and analysis</button>
-        <p class="muted">Reload saved data for the selected product.</p>
-        <p class="product-refresh-status" role="status" aria-live="polite"></p>
-      </div>
 
       <p class="review-preview-label muted">
         Sample review preview — not linked to a selected product.
@@ -215,13 +218,25 @@
 
 
       <div id="review-connection" class="card" aria-busy="false">
+
         <h3>Saved reviews</h3>
-        <p id="review-connection-status" role="status" aria-live="polite">Select a product to load its saved reviews.</p>
-        <button id="review-connection-retry" type="button" hidden>Retry reviews</button>
+
+        <p id="review-connection-status" role="status" aria-live="polite">
+          Select a product to load its saved reviews.
+        </p>
+
+        <button id="review-connection-retry" type="button" hidden>
+          Retry reviews
+        </button>
+
       </div>
 
-      <ul id="saved-reviews-list" class="saved-review-list" aria-label="Individual product reviews" hidden></ul>
+
+      <ul id="saved-reviews-list" class="saved-review-list"
+        aria-label="Individual product reviews" hidden></ul>
+
       <p class="review-count-comparison muted" role="status" hidden></p>
+
 
       <div id="reviews-loading" class="card" hidden>
 
@@ -291,6 +306,23 @@
 
       </div>
 
+
+      <!-- REFRESH REVIEWS AND ANALYSIS AT BOTTOM -->
+
+      <div class="card">
+
+        <button class="refresh-product-data secondary-button" type="button" disabled>
+          Refresh reviews and analysis
+        </button>
+
+        <p class="muted">
+          Reload saved data for the selected product.
+        </p>
+
+        <p class="product-refresh-status" role="status" aria-live="polite"></p>
+
+      </div>
+
     </section>
 
 
@@ -299,11 +331,6 @@
          ===================================================== -->
 
     <section id="analysis-section" class="dashboard-section">
-      <div class="card">
-        <button class="refresh-product-data secondary-button" type="button" disabled>Refresh reviews and analysis</button>
-        <p class="muted">Reload saved data for the selected product.</p>
-        <p class="product-refresh-status" role="status" aria-live="polite"></p>
-      </div>
 
       <p class="review-count-comparison muted" role="status" hidden></p>
 
@@ -368,14 +395,25 @@
 
 
           <dl class="analysis-metadata">
-            <dt>Sentiment</dt><dd id="analysis-sentiment">Not provided</dd>
-            <dt>Confidence</dt><dd id="analysis-confidence">Not provided</dd>
-            <dt>Reviews used in analysis</dt><dd id="analysis-review-count">Not provided</dd>
+
+            <dt>Sentiment</dt>
+            <dd id="analysis-sentiment">Not provided</dd>
+
+            <dt>Confidence</dt>
+            <dd id="analysis-confidence">Not provided</dd>
+
+            <dt>Reviews used in analysis</dt>
+            <dd id="analysis-review-count">Not provided</dd>
+
           </dl>
+
+
           <h3>Summary</h3>
           <p id="analysis-summary"></p>
+
           <h3>Pros</h3>
           <ul id="analysis-pros"></ul>
+
           <h3>Cons</h3>
           <ul id="analysis-cons"></ul>
 
@@ -404,6 +442,23 @@
         <button id="retry-review" type="button">
           Retry
         </button>
+
+      </div>
+
+
+      <!-- REFRESH REVIEWS AND ANALYSIS AT BOTTOM -->
+
+      <div class="card">
+
+        <button class="refresh-product-data secondary-button" type="button" disabled>
+          Refresh reviews and analysis
+        </button>
+
+        <p class="muted">
+          Reload saved data for the selected product.
+        </p>
+
+        <p class="product-refresh-status" role="status" aria-live="polite"></p>
 
       </div>
 
@@ -481,6 +536,7 @@
 
 
     <!-- SYSTEM STATUS -->
+
     <section class="system-status">
 
       <div>
