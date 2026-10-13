@@ -509,24 +509,25 @@ button:focus-visible {
 }
 
 
+
 .pros-cons {
   display: grid;
-
-  grid-template-columns: 1fr 1fr;
-
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   gap: 10px;
 }
 
+.pros-cons > * {
+  min-width: 0;
+}
 
 .pros-cons ul {
   margin: 7px 0 0;
-
   padding-left: 18px;
 }
 
-
 .pros-cons li {
   margin-bottom: 5px;
+  overflow-wrap: anywhere;
 }
 
 
