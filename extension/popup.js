@@ -1,6 +1,7 @@
 import { createProductRefresh, bindProductRefresh } from "./product-refresh.mjs";
 import "./review-connection.js";
-import { request } from "./api.js";
+import { request, apiClient } from "./api.js";
+import { bindConnectionStatus } from "./api-client.mjs";
 import { normalizeAnalysis, analysisWarnings } from "./analysis-data.mjs";
 import { createSavedPageConnection, readActiveProductPage, watchProductPageChanges } from "./saved-page-product.mjs";
 
@@ -34,54 +35,20 @@ const connectionBadge =
   document.getElementById("connection-badge");
 
 
+bindConnectionStatus(apiClient, connectionBadge, status);
+
 async function checkConnection() {
   button.disabled = true;
-
-  status.textContent =
-    "Checking connection…";
-
-  connectionBadge.textContent =
-    "Checking…";
-
-  connectionBadge.className =
-    "status-badge";
-
+  button.textContent = "Checking…";
   try {
-    const health =
-      await request("/health");
-
-    if (
-      health.status !== "ok" ||
-      health.database !== "connected"
-    ) {
-      throw new Error(
-        "The API did not confirm the database connection."
-      );
-    }
-
-    status.textContent =
-      "Extension, API, and database connected.";
-
-    connectionBadge.textContent =
-      "Connected";
-
-    connectionBadge.className =
-      "status-badge connected";
-  } catch (error) {
-    status.textContent =
-      error.message ||
-      "Unable to connect to the API.";
-
-    connectionBadge.textContent =
-      "Unavailable";
-
-    connectionBadge.className =
-      "status-badge error";
+    await request("/health");
+  } catch {
+    // The shared API client has already published the connection failure.
   } finally {
     button.disabled = false;
+    button.textContent = "Check";
   }
 }
-
 
 button.addEventListener(
   "click",
