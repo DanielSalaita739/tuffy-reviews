@@ -45,6 +45,41 @@ jobs:
             echo 'Open the Run product search tests step for individual test results.'
           } >> "$GITHUB_STEP_SUMMARY"
 
+  extension-tests:
+    name: Extension Sprint 3 Tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+
+    steps:
+      - name: Check out code
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
+
+      - name: Set up Node.js
+        uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: '24'
+          package-manager-cache: false
+
+      - name: Run extension automated tests
+        id: extension-tests
+        run: npm run test:extension
+
+      - name: Write Extension test summary
+        if: always()
+        env:
+          TEST_RESULT: ${{ steps.extension-tests.outcome }}
+          TESTED_COMMIT: ${{ github.sha }}
+        run: |
+          {
+            echo '## Extension Sprint 3 Tests'
+            echo "Result: $TEST_RESULT"
+            echo "Tested commit: $TESTED_COMMIT"
+            echo 'Command: npm run test:extension'
+            echo 'Open the Run extension automated tests step for individual test results.'
+          } >> "$GITHUB_STEP_SUMMARY"
+
   review-intelligence-tests:
     name: Review Intelligence Tests
     runs-on: ubuntu-latest
@@ -110,31 +145,8 @@ jobs:
           find . -maxdepth 3 -type f | sort
 
       - name: Run automated tests
-        id: backend-tests
-        run: python -m pytest -v --junitxml=backend-test-results.xml
-
-      - name: Upload backend test results
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: backend-test-results
-          path: backend-test-results.xml
-
-      - name: Write backend test summary
-        if: always()
-        env:
-          TEST_RESULT: ${{ steps.backend-tests.outcome }}
-          TESTED_COMMIT: ${{ github.sha }}
         run: |
-          {
-            echo '## Backend Tests — includes real-product integration'
-            echo "Result: $TEST_RESULT"
-            echo "Tested commit: $TESTED_COMMIT"
-            echo 'Command: python -m pytest -v --junitxml=backend-test-results.xml'
-            echo 'Product coverage: import/reimport, saved-page identity, linked reviews/analysis, and failures.'
-            echo 'Tests use controlled data and temporary SQLite databases, without a live retailer dependency.'
-            echo 'Open Run automated tests for individual results, or download backend-test-results.'
-          } >> "$GITHUB_STEP_SUMMARY"
+          python -m pytest -v
 
   price-tracking-tests:
     name: Price Tracking Tests

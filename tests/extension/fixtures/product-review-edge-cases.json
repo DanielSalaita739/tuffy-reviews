@@ -1,0 +1,52 @@
+{
+  "complete": {
+    "product": {
+      "name": "Sprint 3 Wireless Headphones",
+      "retailer": "Test Retailer",
+      "price": 129.99,
+      "currency": "USD",
+      "rating": 4.6,
+      "image": "https://example.com/headphones.jpg"
+    },
+    "reviews": [
+      {
+        "title": "Strong sound and battery life",
+        "reviewer": "Test Reviewer",
+        "rating": 5,
+        "source": "Test Source",
+        "date": "2026-10-12",
+        "text": "Sound quality is strong and the battery lasts through normal daily use."
+      }
+    ]
+  },
+  "noReviews": {
+    "productId": "product-no-reviews",
+    "reviews": []
+  },
+  "missingProductFields": {
+    "name": "Incomplete Product",
+    "price": null,
+    "image": null
+  },
+  "missingReviewFields": {
+    "title": "Incomplete Review",
+    "rating": null,
+    "source": ""
+  },
+  "longText": {
+    "product": {
+      "name": "A deliberately long product name used to verify that automated tests can reproduce unusually large text values without relying on a live retailer page or changing external data"
+    },
+    "review": {
+      "title": "Long review",
+      "text": "This deliberately long review fixture exists so later regression and interface tests can reproduce a large amount of review text consistently. It does not depend on a live review service, retailer page, or network request, which makes the edge case repeatable during local and CI testing."
+    }
+  },
+  "malformed": {
+    "product": "not-an-object",
+    "reviews": "not-an-array"
+  },
+  "networkFailure": {
+    "error": "Review service unavailable."
+  }
+}
