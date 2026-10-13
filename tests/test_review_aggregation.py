@@ -1,4 +1,5 @@
-from review_aggregation import (
+import pytest
+from backend.review_aggregation import (
     aggregate_reviews,
     collect_reviews,
     normalize_reviews,
@@ -12,16 +13,19 @@ def test_remove_duplicates():
             "review_id": 1,
             "source": "Amazon",
             "review_text": "Great Product!",
+            "review_rating": 5
         },
         {
             "review_id": 2,
             "source": "Walmart",
             "review_text": "It's okay",
+            "review_rating": 3
         },
         {
             "review_id": 3,
             "source": "Amazon",
             "review_text": "Great product!",
+            "review_rating": 5
         },
     ]
 
@@ -171,3 +175,157 @@ def test_collect_reviews_multiple_sources():
     assert result[1]["source"] == "Walmart"
     assert result[1]["review_rating"] == 4
     assert result[1]["review_text"] == "Pretty good product."
+
+def test_missing_rating():
+    review = {
+        "title": "Good product",
+        "body": "Works great!",
+        "date": "2026-10-12"
+    }
+
+    with pytest.raises((KeyError, ValueError)):
+        normalize_reviews(review, "Amazon", "12345", 1)
+
+
+def test_empty_review_text():
+    review = {
+        "stars": 5,
+        "title": "Empty review",
+        "body": "   ",
+        "date": "2026-10-12"
+    }
+
+    with pytest.raises(ValueError):
+        normalize_reviews(review, "Amazon", "12345", 1)
+
+
+def test_missing_review_date():
+    review = {
+        "stars": 4,
+        "title": "Good product",
+        "body": "Works well."
+    }
+
+    with pytest.raises((KeyError, ValueError)):
+        normalize_reviews(review, "Amazon", "12345", 1)
+
+
+@pytest.mark.parametrize("rating", [-1, 0, 6, 10])
+def test_invalid_rating(rating):
+    review = {
+        "stars": rating,
+        "title": "Invalid rating",
+        "body": "Testing invalid ratings.",
+        "date": "2026-10-12"
+    }
+
+    with pytest.raises(ValueError):
+        normalize_reviews(review, "Amazon", "12345", 1)
+
+def test_zero_reviews():
+    reviews = []
+
+    result = remove_duplicates(reviews)
+
+    assert result == []
+
+
+def test_one_review():
+    reviews = [
+        {
+            "review_id": "R001",
+            "product_id": "12345",
+            "source": "Amazon",
+            "review_text": "Great product!",
+            "review_rating": 5
+        }
+    ]
+
+    result = remove_duplicates(reviews)
+
+    assert len(result) == 1
+    assert result[0]["review_id"] == "R001"
+
+
+def test_empty_retailer_list():
+    reviews_by_source = {}
+
+    result = collect_reviews(
+        reviews_by_source,
+        product_id="12345"
+    )
+
+    assert result == []
+
+
+def test_source_with_no_reviews():
+    reviews_by_source = {
+        "Amazon": [],
+        "Walmart": []
+    }
+
+    result = collect_reviews(
+        reviews_by_source,
+        product_id="12345"
+    )
+
+    assert result == []
+
+def test_source_preserved():
+    review = {
+        "stars": 5,
+        "title": "Great product",
+        "body": "Excellent quality.",
+        "date": "2026-10-12"
+    }
+
+    result = normalize_reviews(
+        review, "Amazon", "12345", 1
+    )
+
+    assert result["source"] == "Amazon"
+
+
+def test_review_text_preserved():
+    review = {
+        "stars": 4,
+        "title": "Good product",
+        "body": "Good battery life.",
+        "date": "2026-10-12"
+    }
+
+    result = normalize_reviews(
+        review, "Amazon", "12345", 1
+    )
+
+    assert result["review_text"] == "Good battery life."
+
+
+def test_product_id_preserved():
+    review = {
+        "rating": 4,
+        "headline": "Pretty good",
+        "reviewText": "Works well.",
+        "reviewDate": "2026-10-12"
+    }
+
+    result = normalize_reviews(
+        review, "Walmart", "P1001", 1
+    )
+
+    assert result["product_id"] == "P1001"
+
+
+def test_rating_preserved():
+    review = {
+        "stars": 3,
+        "title": "Average product",
+        "body": "It's okay.",
+        "date": "2026-10-12"
+    }
+
+    result = normalize_reviews(
+        review, "Amazon", "12345", 1
+    )
+
+    assert result["review_rating"] == 3
