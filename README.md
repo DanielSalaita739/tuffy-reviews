@@ -104,3 +104,8 @@ For a manual check, stop the API, click **Check connection**, and confirm an err
 
 - [Chrome extension network requests](https://developer.chrome.com/docs/extensions/develop/concepts/network-requests)
 - [FastAPI documentation](https://fastapi.tiangolo.com/)
+
+## Dependency security assessment
+
+See [dependency inventory and scanning](docs/security/DEPENDENCY-SCANNING.md) for
+isolated pip-audit setup, installed-package inventories, evidence capture, and scope limitations.
