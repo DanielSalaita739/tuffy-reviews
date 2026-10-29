@@ -1,7 +1,7 @@
 # Dependency remediation and verification — Sprint 4
 
-Student: Allen Tarasyuk · Group 4 · TuffyReviews  
-Assessment date: October 28, 2026 (America/Los_Angeles). Scan timestamps are October 29 in UTC.  
+Student: Allen Tarasyuk · Group 4 · TuffyReviews
+Assessment date: October 28, 2026 (America/Los_Angeles). Scan timestamps are October 29 in UTC.
 Status: **Seven initial findings remediated in the two assessed local environments; overall control coverage remains partial.**
 
 ## Changes made
