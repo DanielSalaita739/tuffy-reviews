@@ -1,4 +1,0 @@
-WARNING:pip_audit._cli:--no-deps is supported, but users are encouraged to fully hash their pinned dependencies
-WARNING:pip_audit._cli:Consider using a tool like `pip-compile`: https://pip-tools.readthedocs.io/en/latest/#using-hashes
-WARNING:pip_audit._cache:Failed to write to cache directory, performance may be degraded: [Errno 1] Operation not permitted: '/Users/allentarasyuk/Library/Caches/pip-audit/7/7/3/5/9/tmp2uz98zbc'
-No known vulnerabilities found
