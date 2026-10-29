@@ -1,0 +1,12 @@
+{
+  "command": [
+    "env",
+    "npm_config_cache=/tmp/tuffy-remediation-npm-cache",
+    "npm",
+    "test"
+  ],
+  "cwd": "/Users/allentarasyuk/Documents/Codex/2026-09-14/cr/dependency-remediation",
+  "started_at_utc": "2026-10-29T05:28:05.585653+00:00",
+  "finished_at_utc": "2026-10-29T05:28:08.201514+00:00",
+  "exit_code": 0
+}

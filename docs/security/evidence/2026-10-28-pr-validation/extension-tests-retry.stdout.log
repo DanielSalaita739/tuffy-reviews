@@ -1,0 +1,63 @@
+
+> test
+> node --test tests/extension/*.test.mjs tests/product-search.test.mjs tests/product-selection.test.mjs tests/product-reviews.test.mjs tests/product-analysis.test.mjs tests/saved-page-product.test.mjs tests/extension-syntax.test.mjs tests/product-refresh.test.mjs tests/api-client.test.mjs
+
+TAP version 13
+# Subtest: /Users/allentarasyuk/Documents/Codex/2026-09-14/cr/dependency-remediation/tests/api-client.test.mjs
+ok 1 - /Users/allentarasyuk/Documents/Codex/2026-09-14/cr/dependency-remediation/tests/api-client.test.mjs
+  ---
+  duration_ms: 224.399887
+  ...
+# Subtest: /Users/allentarasyuk/Documents/Codex/2026-09-14/cr/dependency-remediation/tests/extension-syntax.test.mjs
+ok 2 - /Users/allentarasyuk/Documents/Codex/2026-09-14/cr/dependency-remediation/tests/extension-syntax.test.mjs
+  ---
+  duration_ms: 2028.062541
+  ...
+# Subtest: /Users/allentarasyuk/Documents/Codex/2026-09-14/cr/dependency-remediation/tests/extension/framework.test.mjs
+ok 3 - /Users/allentarasyuk/Documents/Codex/2026-09-14/cr/dependency-remediation/tests/extension/framework.test.mjs
+  ---
+  duration_ms: 217.399847
+  ...
+# Subtest: /Users/allentarasyuk/Documents/Codex/2026-09-14/cr/dependency-remediation/tests/extension/review-insights-display.test.mjs
+ok 4 - /Users/allentarasyuk/Documents/Codex/2026-09-14/cr/dependency-remediation/tests/extension/review-insights-display.test.mjs
+  ---
+  duration_ms: 214.956337
+  ...
+# Subtest: /Users/allentarasyuk/Documents/Codex/2026-09-14/cr/dependency-remediation/tests/product-analysis.test.mjs
+ok 5 - /Users/allentarasyuk/Documents/Codex/2026-09-14/cr/dependency-remediation/tests/product-analysis.test.mjs
+  ---
+  duration_ms: 233.522843
+  ...
+# Subtest: /Users/allentarasyuk/Documents/Codex/2026-09-14/cr/dependency-remediation/tests/product-refresh.test.mjs
+ok 6 - /Users/allentarasyuk/Documents/Codex/2026-09-14/cr/dependency-remediation/tests/product-refresh.test.mjs
+  ---
+  duration_ms: 246.305118
+  ...
+# Subtest: /Users/allentarasyuk/Documents/Codex/2026-09-14/cr/dependency-remediation/tests/product-reviews.test.mjs
+ok 7 - /Users/allentarasyuk/Documents/Codex/2026-09-14/cr/dependency-remediation/tests/product-reviews.test.mjs
+  ---
+  duration_ms: 242.827902
+  ...
+# Subtest: /Users/allentarasyuk/Documents/Codex/2026-09-14/cr/dependency-remediation/tests/product-search.test.mjs
+ok 8 - /Users/allentarasyuk/Documents/Codex/2026-09-14/cr/dependency-remediation/tests/product-search.test.mjs
+  ---
+  duration_ms: 235.120199
+  ...
+# Subtest: /Users/allentarasyuk/Documents/Codex/2026-09-14/cr/dependency-remediation/tests/product-selection.test.mjs
+ok 9 - /Users/allentarasyuk/Documents/Codex/2026-09-14/cr/dependency-remediation/tests/product-selection.test.mjs
+  ---
+  duration_ms: 221.146644
+  ...
+# Subtest: /Users/allentarasyuk/Documents/Codex/2026-09-14/cr/dependency-remediation/tests/saved-page-product.test.mjs
+ok 10 - /Users/allentarasyuk/Documents/Codex/2026-09-14/cr/dependency-remediation/tests/saved-page-product.test.mjs
+  ---
+  duration_ms: 241.763427
+  ...
+1..10
+# tests 10
+# pass 10
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 2040.125974

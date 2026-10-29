@@ -1,0 +1,15 @@
+{
+  "command": [
+    ".venv/bin/python",
+    "-m",
+    "pip",
+    "install",
+    "--dry-run",
+    "-r",
+    "backend/requirements-lock.txt"
+  ],
+  "cwd": "/Users/allentarasyuk/Desktop/tuffy-reviews",
+  "started_at_utc": "2026-10-29T03:51:38.403395+00:00",
+  "exit_code": 0,
+  "finished_at_utc": "2026-10-29T03:51:39.181910+00:00"
+}

@@ -1,0 +1,2 @@
+Requirement already satisfied: pip>=26.2 in /Users/allentarasyuk/Desktop/tuffy-reviews/.venv/lib/python3.12/site-packages (from -r tools/requirements-security.txt (line 2)) (26.2)
+Requirement already satisfied: certifi>=2026.10.23 in /Users/allentarasyuk/Desktop/tuffy-reviews/.venv/lib/python3.12/site-packages (from -r tools/requirements-security.txt (line 3)) (2026.10.23)
