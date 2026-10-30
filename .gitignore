@@ -6,3 +6,9 @@ __pycache__/
 *.sqlite3
 *.sqlite3-*
 .DS_Store
+
+# Isolated dependency scanning environments and generated evidence
+.venv-audit/
+.venv-ci/
+.venv-ci-audit/
+.security-ci/
