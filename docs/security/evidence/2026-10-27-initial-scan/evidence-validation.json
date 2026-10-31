@@ -1,0 +1,33 @@
+{
+  "checked_at_utc": "2026-10-28T05:41:04.074676+00:00",
+  "checks": {
+    "both_reports_match_all_inventory_package_versions": true,
+    "no_skipped_packages": true,
+    "both_scans_are_real_not_dry_runs": true,
+    "snapshot_hashes_match": true,
+    "application_and_scanner_versions_unchanged": true
+  },
+  "coverage": [
+    {
+      "environment": "Local backend and tests",
+      "packages": 22,
+      "raw_entries": 14,
+      "unique_findings": 7,
+      "scan": "2026-10-27-initial-scan",
+      "inventory": "2026-10-27-initial-inventory",
+      "started_at_utc": "2026-10-28T05:38:59.359780+00:00",
+      "status": "vulnerabilities_found"
+    },
+    {
+      "environment": "Scanner tooling (supplementary)",
+      "packages": 29,
+      "raw_entries": 12,
+      "unique_findings": 6,
+      "scan": "2026-10-27-scanner-scan",
+      "inventory": "2026-10-27-scanner-inventory",
+      "started_at_utc": "2026-10-28T05:39:26.723572+00:00",
+      "status": "vulnerabilities_found"
+    }
+  ],
+  "distinct_findings_across_environments": 7
+}

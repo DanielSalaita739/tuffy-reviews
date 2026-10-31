@@ -109,3 +109,7 @@ For a manual check, stop the API, click **Check connection**, and confirm an err
 ## Dependency security updates
 
 See [remediation and verification](docs/security/REMEDIATION-ASSESSMENT.md) for tested package updates, saved scan evidence, and remaining assessment coverage.
+## Dependency security assessment
+
+See [dependency inventory and scanning](docs/security/DEPENDENCY-SCANNING.md) for
+isolated pip-audit setup, installed-package inventories, evidence capture, and scope limitations.
