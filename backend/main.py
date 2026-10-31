@@ -4,7 +4,8 @@ import sqlite3
 from contextlib import asynccontextmanager
 from pathlib import Path
 
-from fastapi import FastAPI
+from typing import Annotated
+from fastapi import FastAPI, Path as ApiPath
 from fastapi.responses import JSONResponse
 
 from . import database
@@ -12,6 +13,16 @@ from .product_search import ProductResult, get_product, search_products
 from .review_intelligence import ReviewAnalysis, get_review_analysis
 from .product_reviews import ProductReviews, get_product_reviews
 from .review_statistics import get_review_statistics
+
+ProductId = Annotated[
+    str,
+    ApiPath(
+        min_length=1,
+        max_length=100,
+        pattern=r"^[A-Za-z0-9_-]+$",
+        description="Valid product identifier",
+    ),
+]
 
 def create_app(db_path=None):
     path = Path(db_path or os.getenv("TUFFY_DB_PATH", str(database.HERE / "data" / "tuffy.sqlite3")))
@@ -42,20 +53,20 @@ def create_app(db_path=None):
     "/api/products/{product_id}/analysis",
     response_model=ReviewAnalysis,
     )
-    def product_analysis(product_id: str):
+    def product_analysis(product_id: ProductId):
         return get_review_analysis(path, product_id)
 
     @app.get("/api/products/{product_id}/reviews", response_model=ProductReviews)
-    def product_reviews(product_id: str):
+    def product_reviews(product_id: ProductId):
         return get_product_reviews(path, product_id)
 
     @app.get("/api/products/{product_id}/review-statistics")
-    def product_review_statistics(product_id: str):
+    def product_review_statistics(product_id: ProductId):
         get_product(path, product_id)
         return get_review_statistics(path, product_id)
 
     @app.get("/api/products/{product_id}", response_model=ProductResult)
-    def product(product_id: str):
+    def product(product_id: ProductId):
         return get_product(path, product_id)
 
     return app

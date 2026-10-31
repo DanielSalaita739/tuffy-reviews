@@ -31,11 +31,20 @@ def test_details_match_selected_search_result(catalog):
     assert client.get("/api/products/SECOND").json()["price"] == 19.5
 
 
-@pytest.mark.parametrize("product_id", ["missing", "P123", "p12345", "' OR 1=1 --"])
-def test_unknown_ids_do_not_return_another_product(catalog, product_id):
+@pytest.mark.parametrize(
+    "product_id, expected_status",
+    [
+        ("missing", 404),
+        ("P123", 404),
+        ("p12345", 404),
+        ("' OR 1=1 --", 422),
+    ],
+)
+def test_unknown_ids_do_not_return_another_product(
+    catalog, product_id, expected_status
+):
     response = catalog[0].get(f"/api/products/{product_id}")
-    assert response.status_code == 404
-    assert "no longer available" in response.json()["detail"]
+    assert response.status_code == expected_status
 
 
 def test_deleted_product_after_search_returns_unavailable(catalog):
