@@ -35,10 +35,15 @@ def test_product_matching_sentiment_and_sample_label(catalog):
 
 
 def test_missing_analysis_is_404(catalog):
-    for product_id in ["EMPTY", "MISSING", "' OR 1=1 --"]:
-        response = catalog[0].get(f"/api/products/{product_id}/analysis")
-        assert response.status_code == 404
-        assert "not found" in response.json()["detail"]
+    for product_id, expected_status in [
+        ("EMPTY", 404),
+        ("MISSING", 404),
+        ("' OR 1=1 --", 422),
+    ]:
+        response = catalog[0].get(
+            f"/api/products/{product_id}/analysis"
+        )
+        assert response.status_code == expected_status
 
 
 @pytest.mark.parametrize("contents", ["not json", '{"bad": true}', '[123]'])

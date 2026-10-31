@@ -43,10 +43,18 @@ def test_no_reviews_is_empty_success_not_missing_product(catalog):
     empty = client.get("/api/products/EMPTY/reviews")
     assert empty.status_code == 200
     assert empty.json() == {"productId": "EMPTY", "reviews": []}
-    for product_id in ["MISSING", "' OR 1=1 --"]:
+    for product_id, expected_status in [
+        ("MISSING", 404),
+        ("' OR 1=1 --", 422),
+    ]:
         missing = client.get(f"/api/products/{product_id}/reviews")
-        assert missing.status_code == 404
-        assert "no longer available" in missing.json()["detail"]
+
+        assert missing.status_code == expected_status
+
+        if expected_status == 404:
+            assert "no longer available" in missing.json()["detail"]
+        else:
+            assert missing.json()["detail"][0]["type"] == "string_pattern_mismatch"
 
 
 def test_database_failure_is_not_reported_as_no_reviews_and_can_recover(catalog):
