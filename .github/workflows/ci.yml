@@ -182,3 +182,88 @@ jobs:
             echo 'Command: python -m pytest backend/tests/test_price_tracking.py -v'
             echo 'Open the Run Price Tracking tests step for individual test results.'
           } >> "$GITHUB_STEP_SUMMARY"
+
+  dependency-vulnerability-scan:
+    name: Dependency Vulnerability Scan
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Check out code
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+
+      - name: Prepare scan evidence
+        run: |
+          mkdir -p .security-ci
+          printf 'Commit: %s\nRun: %s\nAttempt: %s\n' "$GITHUB_SHA" "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" > .security-ci/run.txt
+          python --version >> .security-ci/run.txt
+
+      - name: Install isolated backend and scanner environments
+        id: scan-setup
+        shell: bash
+        run: |
+          set -euo pipefail
+          {
+            python -m venv .venv-ci
+            .venv-ci/bin/python -m pip install -r tools/requirements-security.txt
+            .venv-ci/bin/python -m pip install -r backend/requirements-dev.txt
+            python -m venv .venv-ci-audit
+            .venv-ci-audit/bin/python -m pip install -r tools/requirements-security.txt
+            .venv-ci-audit/bin/python -m pip install -r tools/requirements-audit.txt
+          } 2>&1 | tee .security-ci/setup.log
+
+      - name: Verify scanner failure handling
+        if: ${{ !cancelled() && steps.scan-setup.outcome == 'success' }}
+        run: python -m unittest discover -s tests -p test_dependency_tools.py -v
+
+      - name: Inventory and scan backend dependencies
+        if: ${{ !cancelled() && steps.scan-setup.outcome == 'success' }}
+        run: |
+          python tools/dependency_inventory.py --python .venv-ci/bin/python --scanner-python .venv-ci-audit/bin/python --output .security-ci/backend-inventory
+          python tools/run_dependency_scan.py --inventory .security-ci/backend-inventory --scanner-python .venv-ci-audit/bin/python --output .security-ci/backend-scan
+
+      - name: Inventory and scan scanner dependencies
+        if: ${{ !cancelled() && steps.scan-setup.outcome == 'success' }}
+        run: |
+          python tools/dependency_inventory.py --python .venv-ci-audit/bin/python --scanner-python .venv-ci-audit/bin/python --output .security-ci/scanner-inventory
+          python tools/run_dependency_scan.py --inventory .security-ci/scanner-inventory --scanner-python .venv-ci-audit/bin/python --output .security-ci/scanner-scan
+
+      - name: Summarize dependency scan results
+        if: always()
+        env:
+          SETUP_RESULT: ${{ steps.scan-setup.outcome }}
+        run: |
+          python - <<'PY'
+          import json, os
+          from pathlib import Path
+          lines = ['## Dependency vulnerability scanning',
+                   'Scope: this job\'s Python 3.13 backend/test and isolated scanner environments.',
+                   'Other CI jobs resolve separately; NLP environments are not covered.',
+                   'Setup: ' + os.environ.get('SETUP_RESULT', 'unknown')]
+          for label in ('backend', 'scanner'):
+              path = Path('.security-ci') / (label + '-scan') / 'status.json'
+              try:
+                  status = json.loads(path.read_text())['status']
+              except (OSError, ValueError, KeyError):
+                  status = 'not completed — inspect setup/inventory logs; not a clean result'
+              lines.append('- ' + label + ': ' + status)
+          lines.append('Download dependency-scan-evidence for inventories, reports, commands, timestamps and logs. Archive evidence before artifact retention expires.')
+          with open(os.environ['GITHUB_STEP_SUMMARY'], 'a') as output:
+              output.write('\n\n'.join(lines) + '\n')
+          PY
+
+      - name: Upload dependency scan evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: dependency-scan-evidence
+          path: .security-ci/
+          include-hidden-files: true
+          if-no-files-found: warn
+          retention-days: 30

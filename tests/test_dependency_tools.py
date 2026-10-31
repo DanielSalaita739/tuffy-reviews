@@ -53,3 +53,71 @@ class DependencyToolsTests(unittest.TestCase):
                          "vulnerabilities_found")
         self.assertEqual(scan.classify(0, {"dependencies": [{"vulns": []}]}, False),
                          "no_known_vulnerabilities_detected")
+
+    def test_report_must_cover_exact_inventory(self):
+        expected = {"demo-package": "1.0"}
+        self.assertEqual(scan.classify(0, {"dependencies": [
+            {"name": "Demo_Package", "version": "1.0", "vulns": []}]}, False, expected),
+            "no_known_vulnerabilities_detected")
+        for packages in [[], [{"name": "other", "version": "1.0", "vulns": []}],
+                         [{"name": "demo-package", "version": "2.0", "vulns": []}],
+                         [{"name": "demo-package", "version": "1.0", "vulns": []}] * 2]:
+            self.assertEqual(scan.classify(0, {"dependencies": packages}, False, expected),
+                             "scan_incomplete")
+
+    def test_snapshot_rejects_options_and_duplicates(self):
+        for text in ["", "demo>=1", "--index-url https://example.invalid", "demo==1\nDemo==1\n"]:
+            with self.assertRaises(ValueError):
+                scan.snapshot_packages(text)
+
+    def test_command_exit_and_saved_evidence(self):
+        import json
+        import subprocess
+        import tempfile
+        from unittest.mock import patch
+
+        clean = {"dependencies": [{"name": "demo", "version": "1.0", "vulns": []}]}
+        findings = {"dependencies": [{"name": "demo", "version": "1.0", "vulns": [{"id": "TEST-1"}]}]}
+        cases = [(0, clean, 0, "no_known_vulnerabilities_detected"),
+                 (1, findings, 1, "vulnerabilities_found"),
+                 (2, None, 1, "scan_incomplete"),
+                 (0, "invalid JSON", 1, "scan_incomplete"),
+                 (0, {"dependencies": [{"name": "demo", "skip_reason": "unavailable"}]}, 1, "scan_incomplete"),
+                 (0, {"dependencies": [{"name": "other", "version": "1.0", "vulns": []}]}, 1, "scan_incomplete")]
+        for code, report, expected_exit, expected_status in cases:
+            with self.subTest(status=expected_status, report=report), tempfile.TemporaryDirectory() as tmp:
+                root = Path(tmp)
+                (root / "installed-requirements.txt").write_text("demo==1.0\n")
+                output = root / "scan"
+
+                def run(command, **kwargs):
+                    if "--version" in command:
+                        return subprocess.CompletedProcess(command, 0, "pip-audit test", "")
+                    if report is not None:
+                        (output / "report.json").write_text(report if isinstance(report, str) else json.dumps(report))
+                    return subprocess.CompletedProcess(command, code, "scanner output", "scanner diagnostic")
+
+                with patch.object(scan.sys, "argv", ["scan", "--inventory", str(root), "--output", str(output)]), \
+                     patch.object(scan.subprocess, "run", side_effect=run):
+                    self.assertEqual(scan.main(), expected_exit)
+                status = json.loads((output / "status.json").read_text())
+                self.assertEqual(status["status"], expected_status)
+                self.assertEqual(status["exit_code"], code)
+                self.assertIn("inventory_sha256", status)
+                self.assertIn("finished_at_utc", status)
+                self.assertEqual((output / "stderr.log").read_text(), "scanner diagnostic")
+
+    def test_scanner_launch_failure_is_recorded(self):
+        import json
+        import tempfile
+        from unittest.mock import patch
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "installed-requirements.txt").write_text("demo==1.0\n")
+            output = root / "scan"
+            with patch.object(scan.sys, "argv", ["scan", "--inventory", str(root), "--output", str(output)]), \
+                 patch.object(scan.subprocess, "run", side_effect=OSError("scanner unavailable")):
+                self.assertEqual(scan.main(), 1)
+            status = json.loads((output / "status.json").read_text())
+            self.assertEqual(status["status"], "scan_incomplete")
+            self.assertIn("scanner unavailable", status["error"])

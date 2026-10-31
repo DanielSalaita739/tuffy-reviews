@@ -55,7 +55,8 @@ def collect(python, scanner, root=ROOT):
     manifests = {}
     for name in ("requirements.txt", "backend/requirements.txt", "backend/requirements-dev.txt",
                  "backend/requirements-lock.txt", "backend/requirements-nlp.txt",
-                 "package.json", "package-lock.json", "tools/requirements-audit.txt"):
+                 "package.json", "package-lock.json", "tools/requirements-audit.txt",
+                 "tools/requirements-security.txt"):
         path = root / name
         raw = path.read_bytes()
         manifests[name] = {"sha256": hashlib.sha256(raw).hexdigest(), "content": raw.decode()}
@@ -75,7 +76,7 @@ def collect(python, scanner, root=ROOT):
         "npm": npm_scope(manifest, lock),
         "missing_nlp_packages_in_target": missing,
         "limitations": [
-            "Only the explicitly selected environment is inventoried; teammate and CI environments are not covered.",
+            "Only the explicitly selected environment is inventoried; other local, teammate and CI environments are not covered.",
             "Declared version ranges and lock files are not evidence of packages installed in other environments.",
             "Local/VCS/editable installations require separate provenance review; name/version scans cannot verify their contents.",
             "Inventory and dry-run setup checks are not vulnerability assessments."
