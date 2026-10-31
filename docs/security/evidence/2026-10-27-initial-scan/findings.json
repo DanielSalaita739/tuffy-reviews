@@ -1,0 +1,180 @@
+{
+  "deduplication": "Exact normalized package name + installed version + advisory ID; aliases and all reported fix versions retained. Raw scan reports unchanged.",
+  "coverage": [
+    {
+      "environment": "Local backend and tests",
+      "packages": 22,
+      "raw_entries": 14,
+      "unique_findings": 7,
+      "scan": "2026-10-27-initial-scan",
+      "inventory": "2026-10-27-initial-inventory",
+      "started_at_utc": "2026-10-28T05:38:59.359780+00:00",
+      "status": "vulnerabilities_found"
+    },
+    {
+      "environment": "Scanner tooling (supplementary)",
+      "packages": 29,
+      "raw_entries": 12,
+      "unique_findings": 6,
+      "scan": "2026-10-27-scanner-scan",
+      "inventory": "2026-10-27-scanner-inventory",
+      "started_at_utc": "2026-10-28T05:39:26.723572+00:00",
+      "status": "vulnerabilities_found"
+    }
+  ],
+  "findings": [
+    {
+      "package": "certifi",
+      "installed_version": "2026.7.22",
+      "advisory_id": "PYSEC-2026-4320",
+      "aliases": [
+        "GHSA-6q48-6c7w-9gw2"
+      ],
+      "reported_fix_versions": [
+        "2026.10.18",
+        "2026.10.19"
+      ],
+      "environments": [
+        "Local backend and tests"
+      ],
+      "severity": "Not provided by scanner report; not independently assessed",
+      "status": "Open \u2014 remediation review pending",
+      "sources": [
+        "evidence/2026-10-27-initial-scan/report.json"
+      ]
+    },
+    {
+      "package": "pip",
+      "installed_version": "24.2",
+      "advisory_id": "PYSEC-2026-1795",
+      "aliases": [
+        "CVE-2025-8869",
+        "GHSA-4xh5-x5gv-qwph"
+      ],
+      "reported_fix_versions": [
+        "25.3"
+      ],
+      "environments": [
+        "Local backend and tests",
+        "Scanner tooling (supplementary)"
+      ],
+      "severity": "Not provided by scanner report; not independently assessed",
+      "status": "Open \u2014 remediation review pending",
+      "sources": [
+        "evidence/2026-10-27-initial-scan/report.json",
+        "evidence/2026-10-27-scanner-scan/report.json"
+      ]
+    },
+    {
+      "package": "pip",
+      "installed_version": "24.2",
+      "advisory_id": "PYSEC-2026-1796",
+      "aliases": [
+        "CVE-2026-1703",
+        "GHSA-6vgw-5pg2-w6jp"
+      ],
+      "reported_fix_versions": [
+        "26.0"
+      ],
+      "environments": [
+        "Local backend and tests",
+        "Scanner tooling (supplementary)"
+      ],
+      "severity": "Not provided by scanner report; not independently assessed",
+      "status": "Open \u2014 remediation review pending",
+      "sources": [
+        "evidence/2026-10-27-initial-scan/report.json",
+        "evidence/2026-10-27-scanner-scan/report.json"
+      ]
+    },
+    {
+      "package": "pip",
+      "installed_version": "24.2",
+      "advisory_id": "PYSEC-2026-2875",
+      "aliases": [
+        "CVE-2026-3219",
+        "GHSA-58qw-9mgm-455v"
+      ],
+      "reported_fix_versions": [
+        "26.1"
+      ],
+      "environments": [
+        "Local backend and tests",
+        "Scanner tooling (supplementary)"
+      ],
+      "severity": "Not provided by scanner report; not independently assessed",
+      "status": "Open \u2014 remediation review pending",
+      "sources": [
+        "evidence/2026-10-27-initial-scan/report.json",
+        "evidence/2026-10-27-scanner-scan/report.json"
+      ]
+    },
+    {
+      "package": "pip",
+      "installed_version": "24.2",
+      "advisory_id": "PYSEC-2026-2876",
+      "aliases": [
+        "CVE-2026-6357",
+        "GHSA-jp4c-xjxw-mgf9"
+      ],
+      "reported_fix_versions": [
+        "26.1"
+      ],
+      "environments": [
+        "Local backend and tests",
+        "Scanner tooling (supplementary)"
+      ],
+      "severity": "Not provided by scanner report; not independently assessed",
+      "status": "Open \u2014 remediation review pending",
+      "sources": [
+        "evidence/2026-10-27-initial-scan/report.json",
+        "evidence/2026-10-27-scanner-scan/report.json"
+      ]
+    },
+    {
+      "package": "pip",
+      "installed_version": "24.2",
+      "advisory_id": "PYSEC-2026-196",
+      "aliases": [
+        "CVE-2026-8643",
+        "GHSA-wf93-45jw-7689"
+      ],
+      "reported_fix_versions": [
+        "26.1.2"
+      ],
+      "environments": [
+        "Local backend and tests",
+        "Scanner tooling (supplementary)"
+      ],
+      "severity": "Not provided by scanner report; not independently assessed",
+      "status": "Open \u2014 remediation review pending",
+      "sources": [
+        "evidence/2026-10-27-initial-scan/report.json",
+        "evidence/2026-10-27-scanner-scan/report.json"
+      ]
+    },
+    {
+      "package": "pip",
+      "installed_version": "24.2",
+      "advisory_id": "PYSEC-2026-3721",
+      "aliases": [
+        "CVE-2026-13346",
+        "GHSA-qwm4-qh6w-59xr"
+      ],
+      "reported_fix_versions": [
+        "26.2",
+        "26.2.0"
+      ],
+      "environments": [
+        "Local backend and tests",
+        "Scanner tooling (supplementary)"
+      ],
+      "severity": "Not provided by scanner report; not independently assessed",
+      "status": "Open \u2014 remediation review pending",
+      "sources": [
+        "evidence/2026-10-27-initial-scan/report.json",
+        "evidence/2026-10-27-scanner-scan/report.json"
+      ]
+    }
+  ]
+}

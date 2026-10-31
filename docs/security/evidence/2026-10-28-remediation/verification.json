@@ -1,0 +1,43 @@
+{
+  "validated_at_utc": "2026-10-29T03:52:05.946739+00:00",
+  "environments": [
+    {
+      "environment": "backend",
+      "packages": 22,
+      "changes": {
+        "certifi": {
+          "before": "2026.7.22",
+          "after": "2026.10.23"
+        },
+        "pip": {
+          "before": "24.2",
+          "after": "26.2"
+        }
+      },
+      "findings": 0,
+      "skipped_packages": 0,
+      "snapshot_hash_matches": true,
+      "installed_versions_match_snapshot": true,
+      "scan_status": "no_known_vulnerabilities_detected",
+      "inventory": "2026-10-28-remediated-backend-inventory",
+      "scan": "2026-10-28-remediated-backend-scan"
+    },
+    {
+      "environment": "scanner",
+      "packages": 29,
+      "changes": {
+        "pip": {
+          "before": "24.2",
+          "after": "26.2"
+        }
+      },
+      "findings": 0,
+      "skipped_packages": 0,
+      "snapshot_hash_matches": true,
+      "installed_versions_match_snapshot": true,
+      "scan_status": "no_known_vulnerabilities_detected",
+      "inventory": "2026-10-28-remediated-scanner-inventory",
+      "scan": "2026-10-28-remediated-scanner-scan"
+    }
+  ]
+}
