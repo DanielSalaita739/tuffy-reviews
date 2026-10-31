@@ -1,0 +1,25 @@
+{
+  "started_at_utc": "2026-10-29T03:50:51.347003+00:00",
+  "command": [
+    "/Users/allentarasyuk/Desktop/tuffy-reviews/.venv-audit/bin/python",
+    "-m",
+    "pip_audit",
+    "-r",
+    "/Users/allentarasyuk/Desktop/tuffy-reviews/docs/security/evidence/2026-10-28-remediated-scanner-inventory/installed-requirements.txt",
+    "--no-deps",
+    "--disable-pip",
+    "--strict",
+    "--progress-spinner",
+    "off",
+    "--format",
+    "json",
+    "--output",
+    "/Users/allentarasyuk/Desktop/tuffy-reviews/docs/security/evidence/2026-10-28-remediated-scanner-scan/report.json"
+  ],
+  "inventory_sha256": "44adc6e632a757a3c587bd4354890fc83a67d0fb7c7cb1d20b2d2a3b1c0c74d1",
+  "dry_run": false,
+  "scanner_version": "pip-audit 2.10.1",
+  "exit_code": 0,
+  "status": "no_known_vulnerabilities_detected",
+  "finished_at_utc": "2026-10-29T03:50:54.125152+00:00"
+}

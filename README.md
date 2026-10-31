@@ -11,6 +11,7 @@ Requires Python 3.12 (tested) and Chrome or another Chromium browser. From the r
 ```sh
 python3 -m venv .venv
 source .venv/bin/activate
+python -m pip install -r tools/requirements-security.txt
 python -m pip install -r backend/requirements-lock.txt
 python -m uvicorn backend.main:app --reload --host 127.0.0.1 --port 8000
 ```
@@ -105,6 +106,9 @@ For a manual check, stop the API, click **Check connection**, and confirm an err
 - [Chrome extension network requests](https://developer.chrome.com/docs/extensions/develop/concepts/network-requests)
 - [FastAPI documentation](https://fastapi.tiangolo.com/)
 
+## Dependency security updates
+
+See [remediation and verification](docs/security/REMEDIATION-ASSESSMENT.md) for tested package updates, saved scan evidence, and remaining assessment coverage.
 ## Dependency security assessment
 
 See [dependency inventory and scanning](docs/security/DEPENDENCY-SCANNING.md) for
