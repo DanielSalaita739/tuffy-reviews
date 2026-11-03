@@ -1,3 +1,4 @@
+import { renderSavedPricing } from "./product-pricing.mjs";
 import { createProductRefresh, bindProductRefresh } from "./product-refresh.mjs";
 import "./review-connection.js";
 import { request, apiClient } from "./api.js";
@@ -8,7 +9,6 @@ import { createSavedPageConnection, readActiveProductPage, watchProductPageChang
 import {
   getProductInsights,
   hasDemoInsights,
-  lowestPrice,
   trustMessage
 } from "./sprint2-dashboard.mjs";
 
@@ -840,25 +840,6 @@ function createListItem(text) {
    PRICE HELPERS
    ========================================================= */
 
-const demoCurrencyFormatter =
-  new Intl.NumberFormat(
-    "en-US",
-    {
-      style: "currency",
-      currency: "USD"
-    }
-  );
-
-
-function formatDemoPrice(value) {
-  return value == null
-    ? "Unavailable"
-    : demoCurrencyFormatter.format(
-      value
-    );
-}
-
-
 function clearPricing() {
   currentPrice.textContent =
     "--";
@@ -876,73 +857,6 @@ function clearPricing() {
 
   priceHistoryEmpty.textContent =
     "No price history is available for this product.";
-}
-
-
-function renderDemoPricing(
-  productId
-) {
-  const insights =
-    getProductInsights(
-      productId
-    );
-
-  const prices =
-    insights.priceHistory;
-
-  const minimum =
-    lowestPrice(
-      prices
-    );
-
-
-  lowestPriceElement.textContent =
-    formatDemoPrice(
-      minimum
-    );
-
-
-  priceHistoryList.replaceChildren();
-
-
-  if (prices.length === 0) {
-    priceHistoryList.hidden =
-      true;
-
-    priceHistoryEmpty.hidden =
-      false;
-
-    priceHistoryEmpty.textContent =
-      "No sample price history is available for this product.";
-
-    return;
-  }
-
-
-  priceHistoryEmpty.hidden =
-    true;
-
-  priceHistoryList.hidden =
-    false;
-
-
-  prices.forEach(
-    (price, index) => {
-      const item =
-        document.createElement(
-          "li"
-        );
-
-      item.textContent =
-        `Observation ${index + 1}: ${formatDemoPrice(
-          price
-        )}`;
-
-      priceHistoryList.append(
-        item
-      );
-    }
-  );
 }
 
 
@@ -1022,12 +936,13 @@ productPricing.subscribe(state => {
   pricingStatus.textContent = state.status === "loading" ? "Loading saved pricing…"
     : state.status === "empty" ? "No saved price is available for this product."
     : state.status === "error" ? state.error
-    : state.status === "ready" ? "Saved price loaded." : "Select a product to view pricing.";
-  if (state.status === "ready") {
-    const { price, currency } = state.pricing;
-    currentPrice.textContent = currency
-      ? new Intl.NumberFormat(undefined, { style: "currency", currency }).format(price)
-      : `${price.toFixed(2)} (currency unavailable)`;
+    : state.status === "ready" ? "Available saved pricing loaded." : "Select a product to view pricing.";
+  if (state.status === "ready" || state.status === "empty") {
+    if (!state.pricing) return;
+    renderSavedPricing(state.pricing, {
+      currentPrice, lowestPrice: lowestPriceElement,
+      historyList: priceHistoryList, historyEmpty: priceHistoryEmpty,
+    });
   }
 });
 
