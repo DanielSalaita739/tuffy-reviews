@@ -1,0 +1,20 @@
+{
+    "Product_id": "B08N5WRWNW",
+    "Product_name": "Apple AirPods Pro",
+    "Average_rating": 4.8,
+    "Total_reviews": 15000,
+    "Rating_distribution": {
+        "5_star": 12000,
+        "4_star": 2000,
+        "3_star": 500,
+        "2_star": 300,
+        "1_star": 200
+    },
+    "Most_helpful_review": {
+        "Review_id": "R1A2B3C4D5E6F",
+        "Reviewer_name": "John Doe",
+        "Review_text": "These AirPods Pro are amazing! The noise cancellation is top-notch, and the sound quality is excellent. I highly recommend them to anyone looking for high-quality wireless earbuds.",
+        "Rating": 5,
+        "Helpful_votes": 250
+    }
+}
