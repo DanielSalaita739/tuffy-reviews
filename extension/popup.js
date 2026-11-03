@@ -12,7 +12,7 @@ import {
   trustMessage
 } from "./sprint2-dashboard.mjs";
 
-import { productSelection, productReviews, productAnalysis } from "./dashboard-state.js";
+import { productSelection, productReviews, productAnalysis, productPricing } from "./dashboard-state.js";
 import { reviewCountSummary } from "./product-analysis.mjs";
 
 import {
@@ -994,7 +994,6 @@ function renderDemoReviewAnalysis(productId, productName) {
     summary: insights.reviewSummary, pros: insights.pros, cons: insights.cons,
     isSample: true }, productId);
   renderReviewAnalysis(data, "Built-in sample analysis — no stored analysis is available for this demo product.");
-  renderDemoPricing(productId);
   showAnalysisState("success");
   showReviewsState("success");
 }
@@ -1008,10 +1007,25 @@ analysisRetryButton.addEventListener("click", () => void productAnalysis.retry()
 
 initializeProductDashboard({ renderProduct, showSection });
 
-productSelection.subscribe(state => {
+const pricingStatus = document.createElement("p");
+pricingStatus.setAttribute("role", "status");
+const pricingRetry = document.createElement("button");
+pricingRetry.type = "button";
+pricingRetry.textContent = "Retry pricing";
+pricingRetry.addEventListener("click", () => void productPricing.retry());
+priceHistoryEmpty.parentElement.append(pricingStatus, pricingRetry);
+productPricing.subscribe(state => {
   clearPricing();
-  if (state.status === "ready" && state.product?.isDemo === true && isDemoProduct(state.productId)) {
-    renderDemoPricing(state.productId);
+  pricingRetry.hidden = state.status !== "error";
+  pricingStatus.textContent = state.status === "loading" ? "Loading saved pricing…"
+    : state.status === "empty" ? "No saved price is available for this product."
+    : state.status === "error" ? state.error
+    : state.status === "ready" ? "Saved price loaded." : "Select a product to view pricing.";
+  if (state.status === "ready") {
+    const { price, currency } = state.pricing;
+    currentPrice.textContent = currency
+      ? new Intl.NumberFormat(undefined, { style: "currency", currency }).format(price)
+      : `${price.toFixed(2)} (currency unavailable)`;
   }
 });
 
@@ -1069,7 +1083,7 @@ productAnalysis.subscribe(state => {
       break;
     case "error":
       errorMessage.textContent = state.error;
-      analysisRetryButton.hidden = selected.status !== "ready";
+      analysisRetryButton.hidden = !selected.productId;
       showAnalysisState("error");
       summaryText.textContent = "Review summary is unavailable. Saved review availability is shown above. Open Analysis to see the error and retry.";
       break;

@@ -1,7 +1,7 @@
 import { normalizeAnalysis } from "./analysis-data.mjs";
 
 // Analysis loads independently of reviews, but follows the same selected ID.
-export function createProductAnalysis(selection, loadAnalysis) {
+export function createProductAnalysis(selection, loadAnalysis, confirmSample) {
   let version = 0;
   let disposed = false;
   let state = Object.freeze({ status: "idle", productId: null, analysis: null, error: null });
@@ -18,7 +18,10 @@ export function createProductAnalysis(selection, loadAnalysis) {
       const data = await loadAnalysis(productId);
       if (current !== version) return;
       const analysis = normalizeAnalysis(data, productId);
-      if (analysis.isSample === true && selected.product.isDemo !== true) {
+      const sampleAllowed = analysis.isSample !== true || (confirmSample
+        ? await confirmSample(productId) : selected.product.isDemo === true);
+      if (current !== version) return;
+      if (!sampleAllowed) {
         throw new Error("Sample analysis cannot be shown for this real product. Its collected-review analysis is not available yet.");
       }
       update("ready", productId, Object.freeze(analysis));
