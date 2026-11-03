@@ -971,6 +971,8 @@ function renderReviewAnalysis(data, sampleMessage = "") {
   document.getElementById("analysis-sentiment").textContent = data.sentiment || "Not provided";
   document.getElementById("analysis-confidence").textContent = data.confidence || "Not provided";
   document.getElementById("analysis-review-count").textContent = data.totalReviews ?? "Not provided";
+  document.getElementById("analysis-suspicious-percentage").textContent =
+    data.suspiciousReviewPercentage == null ? "Not provided" : `${data.suspiciousReviewPercentage}%`;
   renderAnalysisList(prosList, data.pros, "No pros provided.");
   renderAnalysisList(consList, data.cons, "No cons provided.");
   renderAnalysisList(document.getElementById("analysis-pros"), data.pros, "No pros provided.");
@@ -1041,7 +1043,7 @@ productReviews.subscribe(renderReviewCounts);
 productAnalysis.subscribe(state => {
   // Clear old findings on loading, selection changes, errors, and Back.
   for (const id of ["analysis-summary", "analysis-sentiment", "analysis-confidence",
-    "analysis-review-count", "analysis-pros", "analysis-cons"]) {
+    "analysis-review-count", "analysis-suspicious-percentage", "analysis-pros", "analysis-cons"]) {
     document.getElementById(id).replaceChildren();
   }
   for (const element of [analysisProductName, reviewProductName, reviewSummaryText,
