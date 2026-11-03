@@ -15,7 +15,6 @@ CREATE TABLE IF NOT EXISTS products (
         CHECK (is_demo IN (0, 1))
 );
 
-
 CREATE TABLE IF NOT EXISTS price_records (
     id TEXT PRIMARY KEY,
 
@@ -48,7 +47,8 @@ CREATE TABLE IF NOT EXISTS reviews (
 
     review_title TEXT,
 
-    review_text TEXT NOT NULL,
+    review_text TEXT NOT NULL
+        CHECK (length(trim(review_text)) > 0),
 
     review_date TEXT,
 
