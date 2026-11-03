@@ -13,6 +13,7 @@ from .product_search import ProductResult, get_product, search_products
 from .review_intelligence import ReviewAnalysis, get_review_analysis
 from .product_reviews import ProductReviews, get_product_reviews
 from .review_statistics import get_review_statistics
+from .product_pricing import get_product_pricing
 
 ProductId = Annotated[
     str,
@@ -55,6 +56,10 @@ def create_app(db_path=None):
     )
     def product_analysis(product_id: ProductId):
         return get_review_analysis(path, product_id)
+
+    @app.get("/api/products/{product_id}/pricing")
+    def product_pricing(product_id: ProductId):
+        return get_product_pricing(path, product_id)
 
     @app.get("/api/products/{product_id}/reviews", response_model=ProductReviews)
     def product_reviews(product_id: ProductId):

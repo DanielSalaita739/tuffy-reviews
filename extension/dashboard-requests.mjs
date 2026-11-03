@@ -1,3 +1,4 @@
+import { normalizePricing } from "./product-pricing.mjs";
 import { createProductSelection } from "./product-selection.mjs";
 import { createProductReviews } from "./product-reviews.mjs";
 import { createProductAnalysis } from "./product-analysis.mjs";
@@ -45,13 +46,9 @@ export function createProductPricing(selection, loadPricing) {
     try {
       const data = await loadPricing(productId);
       if (current !== version) return;
-      if (!data || data.productId !== productId ||
-          (data.price != null && (typeof data.price !== "number" || !Number.isFinite(data.price) || data.price < 0)) ||
-          (data.currency != null && !/^[A-Z]{3}$/.test(data.currency))) {
-        throw new Error("Pricing could not be confirmed for this product.");
-      }
-      update(data.price == null ? "empty" : "ready", productId,
-        Object.freeze({ productId, price: data.price ?? null, currency: data.currency ?? null }));
+      const pricing = normalizePricing(data, productId);
+      const available = pricing.price != null || pricing.lowestPrice != null || pricing.history.length > 0;
+      update(available ? "ready" : "empty", productId, pricing);
     } catch (error) {
       if (current !== version) return;
       update(error?.status === 404 ? "empty" : "error", productId, null,
