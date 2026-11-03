@@ -1014,8 +1014,8 @@ void loadCurrentPageProduct();
 const stopWatchingProductPage = watchProductPageChanges(() => { void loadCurrentPageProduct(); });
 window.addEventListener("pagehide", stopWatchingProductPage, { once: true });
 
-// Both tabs refresh the same selected product and share progress feedback.
-const productRefresh = createProductRefresh(productSelection, productReviews, productAnalysis);
+// Every tab refreshes all sections for the same selected product.
+const productRefresh = createProductRefresh(productSelection, productReviews, productAnalysis, productPricing);
 bindProductRefresh(productRefresh,
   [...document.querySelectorAll(".refresh-product-data")],
   [...document.querySelectorAll(".product-refresh-status")]);
