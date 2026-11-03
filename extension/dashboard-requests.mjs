@@ -12,6 +12,14 @@ export function createDashboardRequests({ loadProduct, loadReviews, loadAnalysis
   const selection = {
     getState: details.getState,
     subscribe: details.subscribe,
+    // Refresh details without changing selection intent or duplicating section loads.
+    subscribeIntent: intent.subscribe,
+    retry() {
+      const selected = intent.getState();
+      if (selected.status !== "ready") return;
+      detailsDone = details.select(selected.productId);
+      return detailsDone;
+    },
     select(productId) {
       detailsDone = details.select(productId);
       void intent.select(productId);
