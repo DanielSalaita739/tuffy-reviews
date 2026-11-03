@@ -1,20 +1,16 @@
 import { request } from "./api.js";
-import { createProductReviews } from "./product-reviews.mjs";
-import { createProductSelection } from "./product-selection.mjs";
-import { createProductAnalysis } from "./product-analysis.mjs";
+import { createDashboardRequests } from "./dashboard-requests.mjs";
 
-// Other dashboard sections can subscribe to the same selected Product ID/data.
-export const productSelection = createProductSelection(
-  productId => request(`/api/products/${encodeURIComponent(productId)}`),
-);
-
-// Reviews are cleared as soon as selection changes, before the next request.
-export const productReviews = createProductReviews(
-  productSelection,
-  productId => request(`/api/products/${encodeURIComponent(productId)}/reviews`),
-);
-
-export const productAnalysis = createProductAnalysis(
-  productSelection,
-  productId => request(`/api/products/${encodeURIComponent(productId)}/analysis`),
-);
+const productPath = id => `/api/products/${encodeURIComponent(id)}`;
+const dashboard = createDashboardRequests({
+  loadProduct: id => request(productPath(id)),
+  loadReviews: id => request(`${productPath(id)}/reviews`),
+  loadAnalysis: id => request(`${productPath(id)}/analysis`),
+  // The current API exposes saved price/currency on product details. A dedicated
+  // pricing/history endpoint can replace this loader when that integration lands.
+  loadPricing: id => request(productPath(id)),
+});
+export const productSelection = dashboard.selection;
+export const productReviews = dashboard.reviews;
+export const productAnalysis = dashboard.analysis;
+export const productPricing = dashboard.pricing;

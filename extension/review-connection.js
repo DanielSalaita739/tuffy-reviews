@@ -56,7 +56,7 @@ productReviews.subscribe(state => {
     reviewList.replaceChildren(...state.reviews.map(renderReview));
   }
   panel.setAttribute("aria-busy", String(state.status === "loading" || state.status === "waiting"));
-  retry.hidden = state.status !== "error" || productSelection.getState().status !== "ready";
+  retry.hidden = state.status !== "error" || !productSelection.getState().productId;
   switch (state.status) {
     case "waiting":
       status.textContent = "Waiting for the selected product to load.";
