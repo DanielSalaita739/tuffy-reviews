@@ -5,7 +5,7 @@ from contextlib import asynccontextmanager
 from pathlib import Path
 
 from typing import Annotated
-from fastapi import FastAPI, Path as ApiPath
+from fastapi import FastAPI, HTTPException, Path as ApiPath
 from fastapi.responses import JSONResponse
 
 from . import database
@@ -20,6 +20,8 @@ from .review_aggregation import (
     remove_duplicates,
     aggregate_reviews,
 )
+from .best_deal import score_product_from_history
+from .price_tracking import get_price_records
 
 ProductId = Annotated[
     str,
@@ -66,6 +68,63 @@ def create_app(db_path=None):
     @app.get("/api/products/{product_id}/pricing")
     def product_pricing(product_id: ProductId):
         return get_product_pricing(path, product_id)
+
+    @app.get("/api/products/{product_id}/best-deal")
+    def product_best_deal(
+        product_id: ProductId,
+        retailer_id: str,
+    ):
+        # Confirm the product exists.
+        get_product(path, product_id)
+
+        with database.connect(path) as db:
+            # Get all recorded prices for this product.
+            records = get_price_records(db, product_id)
+
+            # Keep price history specific to the selected retailer.
+            retailer_records = [
+                record
+                for record in records
+                if record.retailer_id == retailer_id
+            ]
+
+            if not retailer_records:
+                raise HTTPException(
+                    status_code=404,
+                    detail="No price history found for this retailer",
+                )
+
+            # Retrieve the product's average rating.
+            row = db.execute(
+                "SELECT rating FROM products WHERE product_id = ?",
+                (product_id,),
+            ).fetchone()
+
+            if row is None or row["rating"] is None:
+                raise HTTPException(
+                    status_code=422,
+                    detail="Product rating is unavailable",
+                )
+
+            average_rating = row["rating"]
+
+        score = score_product_from_history(
+            retailer_records,
+            average_rating,
+        )
+
+        return {
+            "product_id": product_id,
+            "retailer_id": retailer_id,
+            "best_deal_score": score,
+            "average_rating": average_rating,
+            "current_price": retailer_records[-1].price,
+            "lowest_price": min(
+                record.price for record in retailer_records
+            ),
+            "currency": retailer_records[-1].currency,
+        }
+
 
     @app.get("/api/products/{product_id}/reviews", response_model=ProductReviews)
     def product_reviews(product_id: ProductId):
