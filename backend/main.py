@@ -14,6 +14,12 @@ from .review_intelligence import ReviewAnalysis, get_review_analysis
 from .product_reviews import ProductReviews, get_product_reviews
 from .review_statistics import get_review_statistics
 from .product_pricing import get_product_pricing
+from .review_aggregation import (
+    reviews_by_source,
+    collect_reviews,
+    remove_duplicates,
+    aggregate_reviews,
+)
 
 ProductId = Annotated[
     str,
@@ -73,6 +79,25 @@ def create_app(db_path=None):
     @app.get("/api/products/{product_id}", response_model=ProductResult)
     def product(product_id: ProductId):
         return get_product(path, product_id)
+
+    @app.get("/api/review-aggregation/demo")
+    def review_aggregation_demo():
+        product_id = "12345"
+
+        collected_reviews = collect_reviews(
+            reviews_by_source,
+            product_id
+        )
+
+        cleaned_reviews = remove_duplicates(collected_reviews)
+
+        statistics = aggregate_reviews(cleaned_reviews)
+
+        return {
+            "product_id": product_id,
+            "reviews": cleaned_reviews,
+            "aggregation": statistics,
+        }
 
     return app
 
