@@ -62,10 +62,12 @@ if %errorlevel%==0 (
 
 echo.
 echo ========================================
-echo TUFFY REVIEWS IS READY
+echo BACKEND STARTUP REQUESTED
 echo ========================================
 echo.
+echo Check the backend window for startup success or errors.
 echo Backend: http://127.0.0.1:8000
+echo The saved Walmart product is prepared automatically on startup.
 echo.
 echo If this is your first time:
 echo 1. Enable Developer mode.

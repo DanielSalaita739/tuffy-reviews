@@ -17,7 +17,7 @@ if not exist ".venv\Scripts\python.exe" (
 )
 
 REM Start the FastAPI backend
-echo Starting backend server...
+echo Starting backend server and preparing the saved Walmart product...
 echo.
 echo API URL: http://127.0.0.1:8000
 echo API Docs: http://127.0.0.1:8000/docs
