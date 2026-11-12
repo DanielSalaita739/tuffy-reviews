@@ -83,6 +83,37 @@ Run `python -m pytest backend/tests/test_product_search.py -v` to test the real 
 
 The shared **Tuffy Reviews CI** workflow runs the new search API tests under **Backend Tests**, alongside **Product Search Tests** and **Review Intelligence Tests**, on pull requests and pushes to `main`.
 
+## Pricing Connection Tests
+
+With the backend test dependencies installed in your virtual environment, run from
+the repository root (Node.js 18 or newer):
+
+```sh
+TUFFY_TEST_PYTHON="$PWD/.venv/bin/python" npm run test:pricing
+```
+
+In PowerShell, set `$env:TUFFY_TEST_PYTHON = ".venv\Scripts\python.exe"`, then run
+`npm run test:pricing`. Without this setting, the suite uses `python3` (`python`
+on Windows). Missing Python dependencies fail the suite rather than skip tests.
+
+The six tests create a temporary SQLite database, capture responses from the real
+FastAPI routes using TestClient, and pass those responses through the extension's
+API client, dashboard request controller, and pricing renderer. They check:
+
+- Current and lowest prices reach the correct fields, with dates, currencies,
+  and retailers preserved in chronological history rows.
+- Selecting another product requests its ID and replaces the previous pricing.
+- Snapshot-only, missing, and zero prices remain distinct.
+- A missing product returns an empty state; invalid saved currencies return an
+  error, and retry accepts the corrected response.
+
+These are controlled fixtures, not collected retailer observations. Transport and
+DOM elements are simulated; no live server, browser, or existing database is used.
+The dedicated command is not yet included in CI; workflow integration is tracked
+separately. Real-product verification remains pending saved observations: select
+the agreed product in Chrome, compare its Pricing tab with its pricing API
+response, and record the product ID, dates, and matching values as evidence.
+
 ## Verify
 
 With the virtual environment activated:
