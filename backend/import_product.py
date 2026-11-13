@@ -75,10 +75,10 @@ class RealProduct(BaseModel):
         return value
 
 
-def save_real_product(db_path, data):
+def save_real_product(db_path, data, *, only_if_missing=False):
     """Save by source URL, keeping the permanent ID and all child records.
 
-    The supplied fields replace the previous product snapshot, including NULLs.
+    Unless only_if_missing is set, supplied fields replace the previous snapshot, including NULLs.
     Demo identities and ambiguous pre-existing duplicates require human resolution.
     """
     product = RealProduct.model_validate(data)
@@ -100,6 +100,10 @@ def save_real_product(db_path, data):
             raise ValueError("Multiple saved products match this URL. Resolve those duplicates before importing.")
         if matches and matches[0]["is_demo"]:
             raise ValueError("This URL belongs to a sample product. Use the real product's source URL; sample data was not changed.")
+
+        if matches and only_if_missing:
+            # Startup must not replace newer teammate data with the bundled snapshot.
+            return dict(matches[0])
 
         # New catalogs agree on the ID for the same normalized source URL.
         # An already assigned ID always wins so existing relationships stay intact.

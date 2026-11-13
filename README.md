@@ -20,7 +20,13 @@ On Windows, create the environment with `py -m venv .venv`, then activate with `
 
 Keep the terminal running. Visit http://127.0.0.1:8000/health to check connectivity or http://127.0.0.1:8000/docs for the API documentation.
 
-Startup creates `backend/data/tuffy.sqlite3` with the starter tables if needed. No sample records are inserted. Existing records are preserved. Each teammate runs their own local database; the database and virtual environment are ignored by Git.
+Startup creates `backend/data/tuffy.sqlite3` and adds the bundled **Logitech M185 Walmart product** if its saved URL is missing. No separate product-import command is needed. Existing product IDs and all saved fields (including missing values), reviews, analysis, and price history are preserved on restart. Each teammate still has their own local database; the database and virtual environment are ignored by Git.
+
+After the one-time Python setup above, use **launch-tuffy-reviews.bat** on Windows or **launch-tuffy-reviews.command** on macOS. On Mac you can also run `bash launch-tuffy-reviews.command` from the repository folder. Both use the same backend startup setup. The Windows launcher opens a separate backend window; the Mac launcher keeps the backend in its current terminal. Check that application startup completes successfully, then open your installed extension. The extension still needs the one-time installation below.
+
+Search **Logitech M185**, or visit https://www.walmart.com/ip/Logitech-M185-Wireless-Computer-Mouse/16207314 and open the extension. This loads a bundled saved snapshot, not current Walmart data. Startup does not collect reviews, generate analysis, or create price history. Those sections show only available saved data.
+
+If preparation fails (for example, invalid bundled JSON or conflicting product identities), startup stops with an error in the backend terminal instead of claiming readiness. Resolve the reported issue before restarting. `TUFFY_DB_PATH` is respected for both setup and API requests. Tests using `create_app()` keep an empty catalog by default; `create_app(..., bootstrap_product=True)` exercises the normal product setup.
 
 ## Add the shared sample product
 
@@ -31,7 +37,7 @@ See [product information](docs/PRODUCT-INFORMATION.md) for the field definitions
 ## Save a real product
 
 The selected product snapshot is **Logitech M185 Wireless Mouse — Swift Gray**
-from Walmart. With the virtual environment activated, run:
+from Walmart and is added automatically during normal backend startup. To intentionally update an existing product from that snapshot, with the virtual environment activated, run:
 
 ```sh
 python -m backend.import_product backend/real_products/logitech-m185-walmart.json
