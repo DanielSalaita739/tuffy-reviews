@@ -247,4 +247,3 @@ export function analysisWarnings(data) {
 
   return warnings;
 }
-
