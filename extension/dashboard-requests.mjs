@@ -59,8 +59,11 @@ export function createProductPricing(selection, loadPricing) {
       update(available ? "ready" : "empty", productId, pricing);
     } catch (error) {
       if (current !== version) return;
-      update(error?.status === 404 ? "empty" : "error", productId, null,
-        error?.message || "Unable to load saved pricing.");
+      const missing = error?.status === 404;
+      const message = error?.status >= 500
+        ? "The pricing service is unavailable. Try again."
+        : "Unable to load saved pricing. Check the backend connection and try again.";
+      update(missing ? "empty" : "error", productId, null, missing ? null : message);
     }
   }
   const unsubscribe = selection.subscribe(selected => {

@@ -43,3 +43,24 @@ export function renderSavedPricing(pricing, elements, document = globalThis.docu
   historyEmpty.hidden = pricing.history.length > 0;
   historyEmpty.textContent = 'No saved price history is available for this product.';
 }
+
+// Every transition clears the previous product before showing the new state.
+export function renderPricingState(state, elements, document = globalThis.document) {
+  const { currentPrice, lowestPrice, historyList, historyEmpty, status, retry } = elements;
+  currentPrice.textContent = 'Unavailable';
+  lowestPrice.textContent = 'Unavailable';
+  historyList.replaceChildren();
+  historyList.hidden = true;
+  historyEmpty.hidden = true;
+  historyEmpty.textContent = '';
+  retry.hidden = state.status !== 'error';
+  retry.disabled = state.status === 'loading';
+  status.textContent = state.status === 'loading' ? 'Loading saved pricing…'
+    : state.status === 'empty' ? 'No saved pricing is available for this product.'
+    : state.status === 'error' ? state.error || 'Unable to load saved pricing. Try again.'
+    : state.status === 'ready' ? 'Available saved pricing loaded.'
+    : 'Select a product to view pricing.';
+  if (state.status === 'ready' && state.pricing) {
+    renderSavedPricing(state.pricing, elements, document);
+  }
+}

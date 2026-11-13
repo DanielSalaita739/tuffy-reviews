@@ -36,3 +36,11 @@ Backend tests cover two distinct products, exact IDs, missing optional informati
 Manual browser checks: select by mouse and keyboard, return to the same results, switch between two products, open the existing tabs, check unavailable products and retry, and leave during a delayed request. Verify no previous details remain and no horizontal overflow appears.
 
 The combined extension was also checked for the retained review preview: trust-score styling, low-confidence/suspicious-review warnings, failure/retry, reloading after Back, and ignoring a delayed preview after selection.
+
+## Pricing switching and recovery (SCRUM-187)
+
+Pricing uses `GET /api/products/{product_id}/pricing`. Selecting another product immediately clears the previous prices and history. Loading, empty results, and request failures have distinct messages; missing prices display **Unavailable**, not zero. Failed requests offer **Retry pricing** for the current selection. Late successes/failures cannot replace a newer selection, retry result, or cleared dashboard. Pricing failures do not prevent the other sections from loading.
+
+`node tests/product-pricing.test.mjs` covers the pricing display and controlled switching/recovery scenarios; these tests also run through `npm test` and the existing search CI command. No real product observations are created by these tests.
+
+Browser check: open a product with saved pricing, switch products, and confirm old values disappear while loading. Try a product without pricing, then stop the backend and refresh to see the failure message. Restart it and retry pricing. Finally, return to search while pricing is loading and confirm the old response does not restore it.

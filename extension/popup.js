@@ -1,4 +1,4 @@
-import { renderSavedPricing } from "./product-pricing.mjs";
+import { renderPricingState } from "./product-pricing.mjs";
 import { createProductRefresh, bindProductRefresh } from "./product-refresh.mjs";
 import "./review-connection.js";
 import { request, apiClient } from "./api.js";
@@ -837,30 +837,6 @@ function createListItem(text) {
 
 
 /* =========================================================
-   PRICE HELPERS
-   ========================================================= */
-
-function clearPricing() {
-  currentPrice.textContent =
-    "--";
-
-  lowestPriceElement.textContent =
-    "--";
-
-  priceHistoryList.replaceChildren();
-
-  priceHistoryList.hidden =
-    true;
-
-  priceHistoryEmpty.hidden =
-    false;
-
-  priceHistoryEmpty.textContent =
-    "No price history is available for this product.";
-}
-
-
-/* =========================================================
    REVIEW INTELLIGENCE RENDERING
    ========================================================= */
 
@@ -930,21 +906,11 @@ pricingRetry.type = "button";
 pricingRetry.textContent = "Retry pricing";
 pricingRetry.addEventListener("click", () => void productPricing.retry());
 priceHistoryEmpty.parentElement.append(pricingStatus, pricingRetry);
-productPricing.subscribe(state => {
-  clearPricing();
-  pricingRetry.hidden = state.status !== "error";
-  pricingStatus.textContent = state.status === "loading" ? "Loading saved pricing…"
-    : state.status === "empty" ? "No saved price is available for this product."
-    : state.status === "error" ? state.error
-    : state.status === "ready" ? "Available saved pricing loaded." : "Select a product to view pricing.";
-  if (state.status === "ready" || state.status === "empty") {
-    if (!state.pricing) return;
-    renderSavedPricing(state.pricing, {
-      currentPrice, lowestPrice: lowestPriceElement,
-      historyList: priceHistoryList, historyEmpty: priceHistoryEmpty,
-    });
-  }
-});
+productPricing.subscribe(state => renderPricingState(state, {
+  currentPrice, lowestPrice: lowestPriceElement,
+  historyList: priceHistoryList, historyEmpty: priceHistoryEmpty,
+  status: pricingStatus, retry: pricingRetry,
+}));
 
 function renderReviewCounts() {
   const message = reviewCountSummary(productReviews.getState(), productAnalysis.getState());
