@@ -5,7 +5,8 @@ import {
   buildProductDisplay,
   formatProductPrice,
   getSafeProductImage,
-} from "../../extension/product-display.mjs";
+} from "./product-display.mjs";
+
 
 test("DASH-305 displays complete product information", () => {
   const product = {

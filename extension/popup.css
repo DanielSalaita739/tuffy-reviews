@@ -903,3 +903,121 @@ button:focus-visible {
 .analysis-metadata dd { margin: 0; }
 #analysis-section .card, #reviews-results, .review-preview-label { overflow-wrap: anywhere; }
 #analysis-summary, #review-summary-text { white-space: pre-wrap; }
+
+
+/* =========================================================
+   SPRINT 5 - REVIEW INTELLIGENCE TRANSPARENCY
+   ========================================================= */
+
+/* Expandable Trust Score explanation panel */
+
+.analysis-details {
+  margin-top: 14px;
+  padding: 12px;
+
+  border: 1px solid #d0d9e5;
+  border-radius: 8px;
+
+  background: #f8fafc;
+}
+
+.analysis-details summary {
+  color: #174e87;
+  font-weight: 700;
+
+  cursor: pointer;
+}
+
+.analysis-details summary:hover {
+  text-decoration: underline;
+}
+
+.analysis-details summary:focus-visible {
+  outline: 3px solid #e69b38;
+  outline-offset: 3px;
+  border-radius: 3px;
+}
+
+.analysis-details[open] {
+  background: #eef3f9;
+}
+
+.analysis-details p {
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.analysis-details h4 {
+  margin: 14px 0 6px;
+
+  font-size: 13px;
+  color: #15375c;
+}
+
+.analysis-details ul {
+  margin: 8px 0;
+  padding-left: 19px;
+}
+
+.analysis-details li {
+  margin-bottom: 9px;
+  font-size: 12px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+/* Explanation text */
+
+#trust-score-explanation {
+  padding: 10px;
+
+  border-left: 3px solid #174e87;
+  border-radius: 4px;
+
+  background: white;
+  color: #14243b;
+}
+
+/* Confidence indicator */
+
+.confidence-badge {
+  display: inline-block;
+
+  padding: 3px 9px;
+  border-radius: 999px;
+
+  font-size: 12px;
+  font-weight: 700;
+
+  background: #e8f0f8;
+  color: #15375c;
+}
+
+.confidence-badge.confidence-high {
+  background: #dff6e6;
+  color: #185c2f;
+}
+
+.confidence-badge.confidence-medium {
+  background: #fff3cd;
+  color: #684f00;
+}
+
+.confidence-badge.confidence-low {
+  background: #fde4e4;
+  color: #8a2424;
+}
+
+#confidence-explanation {
+  margin: 7px 0 0;
+
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+/* Prevent long explanation text from overflowing */
+
+#trust-score-breakdown,
+#flagged-review-reasons {
+  overflow-wrap: anywhere;
+}
