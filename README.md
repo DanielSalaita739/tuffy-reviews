@@ -150,3 +150,30 @@ See [remediation and verification](docs/security/REMEDIATION-ASSESSMENT.md) for 
 
 See [dependency inventory and scanning](docs/security/DEPENDENCY-SCANNING.md) for
 isolated pip-audit setup, installed-package inventories, evidence capture, and scope limitations.
+
+### First analysis for a saved product
+
+After real reviews have been saved in the application's `reviews` table under the
+selected Product ID, use the existing Review Intelligence environment (including
+`backend/requirements-nlp.txt`) to generate its first analysis:
+
+```bash
+python -m backend.refresh_product_analysis PRODUCT_ID --create-missing
+```
+
+Run this from the repository root using the Python environment that has the NLP
+packages installed. The first model load may require a download. The command uses
+`TUFFY_DB_PATH`, or `backend/data/tuffy.sqlite3` by default; use `--db PATH` to select
+another existing database. Start the backend once first to apply database upgrades.
+
+The explicit `--create-missing` option creates an analysis only after saved review
+text has been analyzed successfully. It uses the existing sentiment, summary, and
+authenticity functions; it does not collect reviews or insert sample data. Without
+reviews it creates nothing, and a model failure leaves no partial analysis. Existing
+analyses keep the original refresh behavior (only sentiment, summary, pros and cons
+are updated). Refresh the extension to reload saved results. Opening a tab or clicking
+its refresh button reads saved data; it does not run the NLP model.
+
+For SCRUM-184, verify the real product's Reviews and Analysis tabs after this handoff.
+Tests using controlled review text and a stub classifier verify the connection, but
+do not establish real-product acceptance or validate the NLP model's accuracy.
