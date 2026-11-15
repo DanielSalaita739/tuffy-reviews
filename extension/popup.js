@@ -1,3 +1,4 @@
+import { renderAnalysisExplanations } from "./analysis-explanations.mjs";
 import { renderPricingState } from "./product-pricing.mjs";
 import { createProductRefresh, bindProductRefresh } from "./product-refresh.mjs";
 import "./review-connection.js";
@@ -852,6 +853,7 @@ function renderAnalysisList(list, items, missing) {
 }
 
 function renderReviewAnalysis(data, sampleMessage = "") {
+  renderAnalysisExplanations(data);
   analysisProductName.textContent = data.productName;
   reviewProductName.textContent = data.productName;
   trustScoreBadge.textContent = data.trustScore == null ? "N/A" : `${data.trustScore}%`;
@@ -923,6 +925,7 @@ function renderReviewCounts() {
 productReviews.subscribe(renderReviewCounts);
 productAnalysis.subscribe(state => {
   // Clear old findings on loading, selection changes, errors, and Back.
+  renderAnalysisExplanations(null);
   for (const id of ["analysis-summary", "analysis-sentiment", "analysis-confidence",
     "analysis-review-count", "analysis-suspicious-percentage", "analysis-pros", "analysis-cons"]) {
     document.getElementById(id).replaceChildren();

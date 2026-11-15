@@ -277,3 +277,52 @@ def test_summary_with_specific_aspects():
 
     assert "good sound quality" in summary.lower()
     assert "poor battery life" in summary.lower()
+
+
+def test_explicit_creation_connects_saved_reviews_to_analysis_api(analysis_db):
+    from backend.review_authenticity import calculate_authenticity
+    from backend.product_reviews import get_product_reviews
+    with database.connect(analysis_db) as db:
+        db.execute("DELETE FROM analyses WHERE product_id = 'HEADPHONES'")
+    with TestClient(create_app(analysis_db)) as client:
+        assert client.get('/api/products/HEADPHONES/analysis').status_code == 404
+        assert len(client.get('/api/products/HEADPHONES/reviews').json()['reviews']) == 3
+        assert refresh_review_analysis(analysis_db, 'HEADPHONES',
+            classifier=fake_classifier, create_missing=True)
+        result = client.get('/api/products/HEADPHONES/analysis')
+        assert result.status_code == 200
+        data = result.json()
+        metrics = calculate_authenticity(get_product_reviews(analysis_db, 'HEADPHONES').reviews)
+        for field in ('trustScore', 'suspiciousReviewPercentage', 'totalReviews',
+                      'confidence', 'confidenceExplanation', 'trustScoreBreakdown', 'reviewResults'):
+            assert data[field] == metrics[field]
+        assert data['isSample'] is False
+        assert 'Good sound quality' in data['pros']
+        assert client.get('/api/products/OTHER/analysis').status_code == 404
+
+
+@pytest.mark.parametrize('failure', ['no_reviews', 'nlp_error'])
+def test_creation_never_saves_fake_or_partial_analysis(analysis_db, failure):
+    with database.connect(analysis_db) as db:
+        db.execute("DELETE FROM analyses WHERE product_id = 'HEADPHONES'")
+        if failure == 'no_reviews':
+            db.execute("DELETE FROM reviews")
+    def broken_classifier(*args, **kwargs):
+        raise RuntimeError('Model unavailable')
+    if failure == 'nlp_error':
+        with pytest.raises(RuntimeError, match='Model unavailable'):
+            refresh_review_analysis(analysis_db, 'HEADPHONES',
+                classifier=broken_classifier, create_missing=True)
+    else:
+        assert refresh_review_analysis(analysis_db, 'HEADPHONES',
+            classifier=broken_classifier, create_missing=True) is False
+    with database.connect(analysis_db) as db:
+        assert db.execute('SELECT COUNT(*) FROM analyses').fetchone()[0] == 0
+        assert db.execute('SELECT COUNT(*) FROM review_authenticity_explanations').fetchone()[0] == 0
+
+
+def test_creation_requires_known_product(analysis_db):
+    with pytest.raises(HTTPException) as error:
+        refresh_review_analysis(analysis_db, 'UNKNOWN',
+            classifier=fake_classifier, create_missing=True)
+    assert error.value.status_code == 404
