@@ -7,7 +7,7 @@ import argparse
 import os
 from pathlib import Path
 
-from review_aggregation import collect_reviews, remove_duplicates, reviews_by_source
+from .review_aggregation import collect_reviews, remove_duplicates, reviews_by_source
 from .database import HERE, connect
 from .seed_product import seed_sample_product
 
