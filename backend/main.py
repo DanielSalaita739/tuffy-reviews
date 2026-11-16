@@ -10,6 +10,7 @@ from fastapi.responses import JSONResponse
 
 from . import database
 from .import_product import RealProduct, save_real_product
+from .saved_review_pipeline import import_review_snapshot
 from .product_search import ProductResult, get_product, search_products
 from .review_intelligence import ReviewAnalysis, get_review_analysis
 from .product_reviews import ProductReviews, get_product_reviews
@@ -45,14 +46,18 @@ def create_app(db_path=None, *, bootstrap_product=False):
             try:
                 product = RealProduct.model_validate_json(source.read_text(encoding="utf-8"))
                 saved = save_real_product(path, product, only_if_missing=True)
+                imported = import_review_snapshot(
+                    path, saved["product_id"],
+                    database.HERE / "real_products" / "logitech-m185-reviews.json",
+                )
             except (OSError, ValueError, sqlite3.Error):
                 logging.getLogger(__name__).exception(
-                    "Could not prepare the saved Walmart product. Check the bundled JSON and database; startup stopped."
+                    "Could not prepare the saved Walmart product and reviews. Check the bundled JSON and database; startup stopped."
                 )
                 raise
             logging.getLogger("uvicorn.error").info(
-                "Saved Walmart product ready: %s (database: %s). Existing data preserved; no live collection performed.",
-                saved["product_id"], path.resolve(),
+                "Saved Walmart product ready: %s (database: %s). Added %s snapshot reviews; no live collection performed.",
+                saved["product_id"], path.resolve(), imported,
             )
         yield
 

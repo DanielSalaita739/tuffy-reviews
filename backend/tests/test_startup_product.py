@@ -36,8 +36,9 @@ def test_fresh_startup_supports_name_and_walmart_page_lookup(tmp_path):
     assert ids[0] == ids[1]
     with connect(path) as db:
         assert db.execute('SELECT COUNT(*) FROM products').fetchone()[0] == 1
-        for table in ['reviews', 'analyses', 'price_records']:
-            assert db.execute(f'SELECT COUNT(*) FROM {table}').fetchone()[0] == 0
+        assert db.execute('SELECT COUNT(*) FROM reviews').fetchone()[0] == 5
+        assert db.execute('SELECT COUNT(*) FROM analyses').fetchone()[0] == 1
+        assert db.execute('SELECT COUNT(*) FROM price_records').fetchone()[0] == 0
 
 
 def test_startup_preserves_existing_identity_fields_and_linked_data(tmp_path):
@@ -58,7 +59,8 @@ def test_startup_preserves_existing_identity_fields_and_linked_data(tmp_path):
         assert client.get('/api/products', params={'q': SNAPSHOT['product_url']}).json()[0]['productId'] == 'TEAM-ID'
     with connect(path) as db:
         for table, rows in before.items():
-            assert [dict(row) for row in db.execute(f'SELECT * FROM {table}')] == rows
+            after = [dict(row) for row in db.execute(f'SELECT * FROM {table}')]
+            assert all(row in after for row in rows)
 
 
 def test_parallel_insert_only_imports_do_not_duplicate_or_overwrite(tmp_path):
