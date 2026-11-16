@@ -1,3 +1,6 @@
+
+"""SQLite database connection and initialization utilities."""
+
 import sqlite3
 from contextlib import contextmanager
 from pathlib import Path
@@ -22,13 +25,15 @@ def connect(path):
 
 
 def initialize(path):
+    """Initialize the database and apply additive upgrades."""
+
     Path(path).parent.mkdir(parents=True, exist_ok=True)
 
     with connect(path) as db:
         db.executescript((HERE / "schema.sql").read_text())
 
-        # Existing SQLite files need additive upgrades because CREATE TABLE
-        # does not add new columns to tables that already exist.
+        # Existing SQLite files need additive upgrades because
+        # CREATE TABLE does not add columns to existing tables.
         columns = {
             row["name"]
             for row in db.execute("PRAGMA table_info(products)")
@@ -47,7 +52,40 @@ def initialize(path):
                 CHECK (rating BETWEEN 0 AND 5)
                 """
             )
-        analysis_columns = {row["name"] for row in db.execute("PRAGMA table_info(analyses)")}
+
+        analysis_columns = {
+            row["name"]
+            for row in db.execute("PRAGMA table_info(analyses)")
+        }
+
         if "sentiment" not in analysis_columns:
-            db.execute("ALTER TABLE analyses ADD COLUMN sentiment TEXT "
-                       "CHECK (sentiment IN ('positive', 'negative', 'neutral', 'mixed'))")
+            db.execute(
+                """
+                ALTER TABLE analyses
+                ADD COLUMN sentiment TEXT
+                CHECK (
+                    sentiment IN (
+                        'positive',
+                        'negative',
+                        'neutral',
+                        'mixed'
+                    )
+                )
+                """
+            )
+
+        # Sprint 5: Store authenticity explanations
+        # without modifying the existing analyses table.
+        db.execute(
+            """
+            CREATE TABLE IF NOT EXISTS
+            review_authenticity_explanations (
+                product_id TEXT PRIMARY KEY,
+                breakdown_json TEXT NOT NULL,
+                confidence_explanation TEXT NOT NULL,
+                review_results_json TEXT NOT NULL,
+                FOREIGN KEY (product_id)
+                    REFERENCES products(product_id)
+            )
+            """
+        )

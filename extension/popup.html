@@ -1,4 +1,3 @@
-
 <!doctype html>
 <html lang="en">
 
@@ -61,8 +60,7 @@
 
       <!-- CURRENT PAGE DETECTION AT TOP -->
 
-      <section id="current-page-product" class="current-page-panel"
-        aria-labelledby="current-page-heading">
+      <section id="current-page-product" class="current-page-panel" aria-labelledby="current-page-heading">
 
         <div class="section-heading current-page-heading-row">
 
@@ -87,8 +85,7 @@
           Details and prices come from the saved record and may differ from the live page.
         </p>
 
-        <div id="current-page-loading" class="card product-detection-state"
-          role="status" aria-live="polite">
+        <div id="current-page-loading" class="card product-detection-state" role="status" aria-live="polite">
           <p>
             Finding the saved product for this page...
           </p>
@@ -98,8 +95,7 @@
           <div id="current-page-card"></div>
         </div>
 
-        <div id="current-page-error" class="card error-card"
-          role="status" aria-live="polite" hidden>
+        <div id="current-page-error" class="card error-card" role="status" aria-live="polite" hidden>
           <p id="current-page-error-message">
             Product information is unavailable on this page.
           </p>
@@ -133,8 +129,7 @@
             Product name or link
           </label>
 
-          <input id="search-query" name="query" type="text"
-            placeholder="e.g. Example Product or a saved product URL"
+          <input id="search-query" name="query" type="text" placeholder="e.g. Example Product or a saved product URL"
             aria-describedby="search-help" autocomplete="off">
 
           <p id="search-help">
@@ -239,8 +234,7 @@
       </div>
 
 
-      <ul id="saved-reviews-list" class="saved-review-list"
-        aria-label="Individual product reviews" hidden></ul>
+      <ul id="saved-reviews-list" class="saved-review-list" aria-label="Individual product reviews" hidden></ul>
 
       <p class="review-count-comparison muted" role="status" hidden></p>
 
@@ -380,10 +374,11 @@
           </div>
 
 
+
+          <!-- SPRINT 5: EXPLAINABLE TRUST SCORE -->
           <div class="trust-header">
 
             <div>
-
               <span class="card-label">
                 TRUST SCORE
               </span>
@@ -391,7 +386,6 @@
               <h3>
                 Review Reliability
               </h3>
-
             </div>
 
             <span id="trust-score" class="trust-badge">
@@ -400,14 +394,44 @@
 
           </div>
 
+          <details id="trust-score-details" class="analysis-details">
+            <summary>Why this score?</summary>
+
+            <p class="muted">
+              The Trust Score is calculated as 100 minus the
+              percentage of reviews flagged as potentially suspicious.
+              Detection signals are indicators, not proof of fake reviews.
+            </p>
+
+            <p id="trust-score-explanation" role="status">
+              Scoring details are unavailable.
+            </p>
+
+            <h4>Detection factors</h4>
+            <ul id="trust-score-breakdown"></ul>
+
+            <h4>Flagged review explanations</h4>
+            <ul id="flagged-review-reasons"></ul>
+          </details>
+
+
 
           <dl class="analysis-metadata">
 
             <dt>Sentiment</dt>
             <dd id="analysis-sentiment">Not provided</dd>
 
+
             <dt>Confidence</dt>
-            <dd id="analysis-confidence">Not provided</dd>
+            <dd>
+              <span id="analysis-confidence" class="confidence-badge">
+                Not provided
+              </span>
+              <p id="confidence-explanation" class="muted">
+                Confidence information is unavailable.
+              </p>
+            </dd>
+
 
             <dt>Suspicious reviews</dt>
             <dd id="analysis-suspicious-percentage">Not provided</dd>
@@ -543,11 +567,11 @@
       </div>
 
 
-        <div class="card">
-          <button class="refresh-product-data secondary-button" type="button" disabled>Refresh product data</button>
-          <p class="muted">Reload saved details, reviews, analysis, and pricing for the selected product.</p>
-          <p class="product-refresh-status" role="status" aria-live="polite"></p>
-        </div>
+      <div class="card">
+        <button class="refresh-product-data secondary-button" type="button" disabled>Refresh product data</button>
+        <p class="muted">Reload saved details, reviews, analysis, and pricing for the selected product.</p>
+        <p class="product-refresh-status" role="status" aria-live="polite"></p>
+      </div>
 
     </section>
 

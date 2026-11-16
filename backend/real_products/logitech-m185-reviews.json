@@ -1,0 +1,51 @@
+{
+  "product_url": "https://www.walmart.com/ip/Logitech-M185-Wireless-Computer-Mouse/16207314",
+  "source_url": "https://www.walmart.com/reviews/product/16207314",
+  "captured_on": "2026-11-16",
+  "scope": "Five selected entries from the combined Walmart M185 listing: two complete Grey reviews and three short Blue-variant excerpts. This saved subset is not a live feed or a representative assessment. Text and trust checks examine only the saved text, not the complete source reviews.",
+  "reviews": [
+    {
+      "reviewer_name": "Pamela",
+      "rating": 5,
+      "review_text": "Good product.",
+      "review_date": "2026-10-20",
+      "verified_purchase": true,
+      "review_title": "Complete review \u2014 Grey variant"
+    },
+    {
+      "reviewer_name": "John",
+      "rating": 1,
+      "review_text": "Was supposed to be next day and took 3 days",
+      "review_date": "2026-10-03",
+      "verified_purchase": true,
+      "review_title": "Complete review \u2014 Grey variant"
+    },
+    {
+      "reviewer_name": "Peggy",
+      "rating": 5,
+      "review_text": "fits comfortably",
+      "review_date": "2026-02-23",
+      "verified_purchase": true,
+      "review_title": "Short excerpt \u2014 Blue variant",
+      "is_excerpt": true
+    },
+    {
+      "reviewer_name": "Kyle",
+      "rating": 5,
+      "review_text": "best wireless mouse",
+      "review_date": "2026-05-19",
+      "verified_purchase": true,
+      "review_title": "Short excerpt \u2014 Blue variant",
+      "is_excerpt": true
+    },
+    {
+      "reviewer_name": "PAUL",
+      "rating": 1,
+      "review_text": "CAME IN WITHOUT PART THAT PLUGS IN COMPUTER",
+      "review_date": "2025-12-12",
+      "verified_purchase": true,
+      "review_title": "Short excerpt \u2014 Blue variant",
+      "is_excerpt": true
+    }
+  ]
+}
