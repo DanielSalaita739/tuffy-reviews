@@ -72,7 +72,7 @@ def test_database_failure_is_not_reported_as_no_reviews_and_can_recover(catalog)
 def test_seed_is_repeatable_and_preserves_existing_review_edits(catalog):
     client, path = catalog
     with database.connect(path) as db:
-        db.execute("UPDATE reviews SET review_text = 'Existing edited review' WHERE review_id = 'P12345_Amazon_0'")
+        db.execute("UPDATE reviews SET review_text = 'Existing edited review' WHERE review_id = 'P12345_Amazon_1'")
     seed_sample_reviews(path)
     reviews = client.get("/api/products/P12345/reviews").json()["reviews"]
     assert len(reviews) == 4
