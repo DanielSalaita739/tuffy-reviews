@@ -20,11 +20,11 @@ On Windows, create the environment with `py -m venv .venv`, then activate with `
 
 Keep the terminal running. Visit http://127.0.0.1:8000/health to check connectivity or http://127.0.0.1:8000/docs for the API documentation.
 
-Startup creates `backend/data/tuffy.sqlite3` and adds the bundled **Logitech M185 Walmart product** if its saved URL is missing. No separate product-import command is needed. Existing product IDs and all saved fields (including missing values), reviews, analysis, and price history are preserved on restart. Each teammate still has their own local database; the database and virtual environment are ignored by Git.
+Startup creates `backend/data/tuffy.sqlite3` and adds the bundled **Logitech M185 Walmart product** if its saved URL is missing. No separate product-import command is needed. Existing product IDs and fields are preserved. Startup also imports five sourced entries from the combined M185 listing, with variant and excerpt labels and creates a saved-review assessment using the existing authenticity calculator and portable offline text analysis. Repeated startup does not duplicate reviews or overwrite teammate-generated NLP analysis or price history. Each teammate still has their own local database; the database and virtual environment are ignored by Git.
 
 After the one-time Python setup above, use **launch-tuffy-reviews.bat** on Windows or **launch-tuffy-reviews.command** on macOS. On Mac you can also run `bash launch-tuffy-reviews.command` from the repository folder. Both use the same backend startup setup. The Windows launcher opens a separate backend window; the Mac launcher keeps the backend in its current terminal. Check that application startup completes successfully, then open your installed extension. The extension still needs the one-time installation below.
 
-Search **Logitech M185**, or visit https://www.walmart.com/ip/Logitech-M185-Wireless-Computer-Mouse/16207314 and open the extension. This loads a bundled saved snapshot, not current Walmart data. Startup does not collect reviews, generate analysis, or create price history. Those sections show only available saved data.
+Search **Logitech M185**, or visit https://www.walmart.com/ip/Logitech-M185-Wireless-Computer-Mouse/16207314 and open the extension. This loads a bundled saved snapshot, not current Walmart data. The Reviews tab shows the five bundled, attributed review entries; Analysis shows a summary, trust factors, and low-confidence warnings based on the saved review subset. This is not live review collection or a full-product assessment. Sentiment uses offline VADER rules; pros/cons are extracted only when the saved text supports them. Startup does not create price history. See [real-product reviews](docs/REAL-PRODUCT-REVIEWS.md) for sources and limitations.
 
 If preparation fails (for example, invalid bundled JSON or conflicting product identities), startup stops with an error in the backend terminal instead of claiming readiness. Resolve the reported issue before restarting. `TUFFY_DB_PATH` is respected for both setup and API requests. Tests using `create_app()` keep an empty catalog by default; `create_app(..., bootstrap_product=True)` exercises the normal product setup.
 
@@ -174,6 +174,7 @@ analyses keep the original refresh behavior (only sentiment, summary, pros and c
 are updated). Refresh the extension to reload saved results. Opening a tab or clicking
 its refresh button reads saved data; it does not run the NLP model.
 
-For SCRUM-184, verify the real product's Reviews and Analysis tabs after this handoff.
-Tests using controlled review text and a stub classifier verify the connection, but
-do not establish real-product acceptance or validate the NLP model's accuracy.
+The bundled real product now has an offline assessment using the normal backend dependencies.
+The optional transformer command replaces that summary with model-generated findings;
+its pinned dependencies require a compatible platform. It is not required to view
+the sourced reviews or authenticity results.

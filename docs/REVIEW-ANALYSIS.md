@@ -35,7 +35,7 @@ detect sample text incorrectly stored as real data. The data owners must preserv
 the correct product association and provenance when saving their results.
 
 See [real product review handoff](REAL-PRODUCT-REVIEWS.md) for the chosen product,
-teammate responsibilities, and the remaining real-data demonstration dependency.
+saved review sources, startup behavior, and the offline text-analysis method.
 
 ## Local setup
 
@@ -47,7 +47,7 @@ python -m backend.seed_analysis
 python -m uvicorn backend.main:app --reload --host 127.0.0.1 --port 8000
 ```
 
-The analysis seed is an explicit insert/update of demonstration data; do not use it to preserve a customized analysis record. Startup itself does not create analysis records.
+The analysis seed is an explicit insert/update of demonstration data; do not use it to preserve a customized analysis record. Normal startup creates an offline sentiment and authenticity assessment for the bundled real Logitech product when no analysis exists; it preserves existing teammate-generated analysis. It uses the bundled VADER lexicon and existing aspect extractor, not the optional transformer model.
 
 Reload the extension, search **Example Product**, select it, and open **Analysis**. Expect a sample-data label, the saved summary/pros/cons, high confidence, and Sentiment: Not provided. This is the existing teammate-provided sample, not a new analysis of the four saved review rows.
 

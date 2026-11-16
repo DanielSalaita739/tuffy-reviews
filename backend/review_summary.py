@@ -10,6 +10,11 @@ from .review_sentiment import get_sentiment_model
 # Initial aspect vocabulary. Can be expanded as we evaluate
 # actual customer reviews from different product categories.
 ASPECTS = {
+    "package contents": {
+        "keywords": (),  # Only explicit missing-component reports support this theme.
+        "positive": "Complete package contents",
+        "negative": "Reported missing included component",
+    },
     "sound quality": {
         "keywords": ("sound", "audio", "speaker", "bass"),
         "positive": "Good sound quality",
@@ -21,7 +26,7 @@ ASPECTS = {
         "negative": "Poor battery life",
     },
     "comfort": {
-        "keywords": ("comfortable", "uncomfortable", "comfort", "fit"),
+        "keywords": ("comfortable", "comfortably", "uncomfortable", "uncomfortably", "comfort", "fit", "fits"),
         "positive": "Comfortable to use",
         "negative": "Uncomfortable to use",
     },
@@ -90,6 +95,20 @@ def identify_aspects(text):
 
 
 
+def reports_missing_component(text):
+    """Recognize a direct arrival report, not a question or a generic 'without'.
+
+    This is an explicit complaint rule independent of sentiment-model confidence.
+    It does not infer that the product is defective or that every package is missing parts.
+    """
+    return bool(re.search(
+        r"^(?:(?:the|this|my) (?:mouse|product|package|order)|it)?\s*"
+        r"(?:arrived|came|was delivered|was shipped)\s+(?:in\s+)?without\s+"
+        r"(?:(?:the|a|an|its)\s+)?(?:part|component|(?:usb\s+)?receiver|dongle)\b",
+        text.strip(), flags=re.IGNORECASE,
+    ))
+
+
 def generate_review_summary(reviews, classifier=None):
     """Generate up to three pros and cons from review text."""
 
@@ -112,6 +131,8 @@ def generate_review_summary(reviews, classifier=None):
 
         for statement in split_feedback(text):
             aspects = identify_aspects(statement)
+            if reports_missing_component(statement):
+                aspects.append("package contents")
 
             if aspects:
                 statements.append({
@@ -136,11 +157,10 @@ def generate_review_summary(reviews, classifier=None):
     for statement, prediction in zip(statements, predictions):
         sentiment = prediction["label"].lower()
 
-        if sentiment not in {"positive", "negative"}:
-            continue
-
         for aspect in statement["aspects"]:
-            counts[(aspect, sentiment)] += 1
+            evidence_sentiment = "negative" if aspect == "package contents" else sentiment
+            if evidence_sentiment in {"positive", "negative"}:
+                counts[(aspect, evidence_sentiment)] += 1
 
     pros = []
     cons = []
