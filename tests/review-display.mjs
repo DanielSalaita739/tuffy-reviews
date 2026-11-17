@@ -1,4 +1,15 @@
+
 export function formatReviewRating(rating) {
+  // Missing ratings must not be interpreted as zero.
+  if (
+    rating === null ||
+    rating === undefined ||
+    rating === "" ||
+    (typeof rating === "string" && rating.trim() === "")
+  ) {
+    return "No rating";
+  }
+
   const numericRating = Number(rating);
 
   if (
@@ -27,13 +38,13 @@ export function buildReviewDisplay(review) {
   return {
     title:
       typeof review.title === "string" &&
-        review.title.trim()
+      review.title.trim()
         ? review.title.trim()
         : "Untitled review",
 
     reviewer:
       typeof review.reviewer === "string" &&
-        review.reviewer.trim()
+      review.reviewer.trim()
         ? review.reviewer.trim()
         : "Anonymous",
 
@@ -41,19 +52,19 @@ export function buildReviewDisplay(review) {
 
     source:
       typeof review.source === "string" &&
-        review.source.trim()
+      review.source.trim()
         ? review.source.trim()
         : "Unknown source",
 
     date:
       typeof review.date === "string" &&
-        review.date.trim()
+      review.date.trim()
         ? review.date.trim()
         : "Date unavailable",
 
     text:
       typeof review.text === "string" &&
-        review.text.trim()
+      review.text.trim()
         ? review.text.trim()
         : "No review text available.",
   };
@@ -65,11 +76,12 @@ export function reviewsStatusText(state) {
       return "Waiting for the selected product to load.";
 
     case "loading":
-      return "Loading saved reviews…";
+      return "Loading saved reviews\u2026";
 
     case "ready":
-      return `${state.reviews.length} saved review${state.reviews.length === 1 ? "" : "s"
-        } loaded for this product.`;
+      return `${state.reviews.length} saved review${
+        state.reviews.length === 1 ? "" : "s"
+      } loaded for this product.`;
 
     case "empty":
       return "No reviews saved for this product yet.";

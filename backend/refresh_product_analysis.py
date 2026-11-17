@@ -39,12 +39,17 @@ def main():
         help="Path to the existing SQLite database",
     )
 
+    parser.add_argument(
+        "--create-missing", action="store_true",
+        help="Create the first analysis from saved reviews if none exists (no sample fallback).",
+    )
     args = parser.parse_args()
 
     try:
         updated = refresh_review_analysis(
             args.db,
             args.product_id,
+            create_missing=args.create_missing,
         )
     except (HTTPException, sqlite3.Error, ValueError, OSError) as error:
         parser.exit(

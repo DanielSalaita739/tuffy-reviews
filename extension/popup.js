@@ -1,10 +1,12 @@
-import { renderSavedPricing } from "./product-pricing.mjs";
+import { renderAnalysisExplanations } from "./analysis-explanations.mjs";
+import { renderPricingState } from "./product-pricing.mjs";
 import { createProductRefresh, bindProductRefresh } from "./product-refresh.mjs";
 import "./review-connection.js";
 import { request, apiClient } from "./api.js";
 import { bindConnectionStatus } from "./api-client.mjs";
 import { normalizeAnalysis, analysisWarnings } from "./analysis-data.mjs";
 import { createSavedPageConnection, readActiveProductPage, watchProductPageChanges } from "./saved-page-product.mjs";
+
 
 import {
   getProductInsights,
@@ -744,6 +746,12 @@ const lowestPriceElement =
     "lowest-price"
   );
 
+const bestDealScoreElement =
+  document.getElementById("best-deal-score");
+
+const bestDealStatusElement =
+  document.getElementById("best-deal-status");
+
 const priceHistoryList =
   document.getElementById(
     "price-history-list"
@@ -837,30 +845,6 @@ function createListItem(text) {
 
 
 /* =========================================================
-   PRICE HELPERS
-   ========================================================= */
-
-function clearPricing() {
-  currentPrice.textContent =
-    "--";
-
-  lowestPriceElement.textContent =
-    "--";
-
-  priceHistoryList.replaceChildren();
-
-  priceHistoryList.hidden =
-    true;
-
-  priceHistoryEmpty.hidden =
-    false;
-
-  priceHistoryEmpty.textContent =
-    "No price history is available for this product.";
-}
-
-
-/* =========================================================
    REVIEW INTELLIGENCE RENDERING
    ========================================================= */
 
@@ -876,6 +860,7 @@ function renderAnalysisList(list, items, missing) {
 }
 
 function renderReviewAnalysis(data, sampleMessage = "") {
+  renderAnalysisExplanations(data);
   analysisProductName.textContent = data.productName;
   reviewProductName.textContent = data.productName;
   trustScoreBadge.textContent = data.trustScore == null ? "N/A" : `${data.trustScore}%`;
@@ -930,20 +915,88 @@ pricingRetry.type = "button";
 pricingRetry.textContent = "Retry pricing";
 pricingRetry.addEventListener("click", () => void productPricing.retry());
 priceHistoryEmpty.parentElement.append(pricingStatus, pricingRetry);
-productPricing.subscribe(state => {
-  clearPricing();
-  pricingRetry.hidden = state.status !== "error";
-  pricingStatus.textContent = state.status === "loading" ? "Loading saved pricing…"
-    : state.status === "empty" ? "No saved price is available for this product."
-    : state.status === "error" ? state.error
-    : state.status === "ready" ? "Available saved pricing loaded." : "Select a product to view pricing.";
-  if (state.status === "ready" || state.status === "empty") {
-    if (!state.pricing) return;
-    renderSavedPricing(state.pricing, {
-      currentPrice, lowestPrice: lowestPriceElement,
-      historyList: priceHistoryList, historyEmpty: priceHistoryEmpty,
-    });
+productPricing.subscribe(state => renderPricingState(state, {
+  currentPrice, lowestPrice: lowestPriceElement,
+  historyList: priceHistoryList, historyEmpty: priceHistoryEmpty,
+  status: pricingStatus, retry: pricingRetry,
+}));
+
+let bestDealRequestVersion = 0;
+
+async function loadBestDealScore(productId, retailerId) {
+  const version = ++bestDealRequestVersion;
+
+  bestDealScoreElement.textContent = "Loading...";
+  bestDealStatusElement.textContent = "";
+
+  if (!productId || !retailerId) {
+    bestDealScoreElement.textContent = "Unavailable";
+    bestDealStatusElement.textContent =
+      "Product or retailer information is missing.";
+    return;
   }
+
+  try {
+    const endpoint =
+      `/api/products/${encodeURIComponent(productId)}/best-deal` +
+      `?retailer_id=${encodeURIComponent(retailerId)}`;
+
+    const data = await request(endpoint);
+
+    // Ignore responses belonging to a previous selection.
+    if (version !== bestDealRequestVersion) {
+      return;
+    }
+
+    if (
+      typeof data.best_deal_score !== "number" ||
+      !Number.isFinite(data.best_deal_score) ||
+      data.best_deal_score < 0 ||
+      data.best_deal_score > 100
+    ) {
+      throw new Error("Invalid Best Deal Score response");
+    }
+
+    bestDealScoreElement.textContent =
+      `${data.best_deal_score.toFixed(2)} / 100`;
+
+    bestDealStatusElement.textContent =
+      `Based on pricing history and a rating of ${data.average_rating}/5.`;
+
+  } catch (error) {
+    if (version !== bestDealRequestVersion) {
+      return;
+    }
+
+    bestDealScoreElement.textContent = "Unavailable";
+
+    if (error.status === 404 || error.status === 422) {
+      bestDealStatusElement.textContent =
+        "Insufficient pricing or rating data.";
+    } else {
+      bestDealStatusElement.textContent =
+        "Unable to retrieve Best Deal Score.";
+    }
+
+    console.error("Best Deal Score request failed:", error);
+  }
+}
+
+productSelection.subscribe(state => {
+  // Invalidate outstanding BDS requests.
+  bestDealRequestVersion++;
+
+  bestDealScoreElement.textContent = "Unavailable";
+  bestDealStatusElement.textContent = "";
+
+  if (state.status !== "ready" || !state.product) {
+    return;
+  }
+
+  const productId = state.product.productId;
+  const retailerId = state.product.retailer;
+
+  void loadBestDealScore(productId, retailerId);
 });
 
 function renderReviewCounts() {
@@ -957,6 +1010,7 @@ function renderReviewCounts() {
 productReviews.subscribe(renderReviewCounts);
 productAnalysis.subscribe(state => {
   // Clear old findings on loading, selection changes, errors, and Back.
+  renderAnalysisExplanations(null);
   for (const id of ["analysis-summary", "analysis-sentiment", "analysis-confidence",
     "analysis-review-count", "analysis-suspicious-percentage", "analysis-pros", "analysis-cons"]) {
     document.getElementById(id).replaceChildren();

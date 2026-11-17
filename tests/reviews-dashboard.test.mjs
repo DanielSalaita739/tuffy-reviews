@@ -1,11 +1,13 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 
+
 import {
   buildReviewDisplay,
   formatReviewRating,
   reviewsStatusText,
-} from "../../extension/review-display.mjs";
+} from "./review-display.mjs";
+
 
 test("DASH-307 displays complete review information", () => {
   const review = {

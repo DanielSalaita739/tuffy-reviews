@@ -15,7 +15,7 @@ from pathlib import Path
 
 from .database import HERE, connect
 
-DATA_PATH = HERE / "real_products" / "logitech-m185-reviews.json"
+DATA_PATH = HERE / "real_products" / "logitech-m185-reviews-matthew.json"
 DB_PATH = Path(
     os.getenv("TUFFY_DB_PATH", str(HERE / "data" / "tuffy.sqlite3"))
 )

@@ -1,90 +1,90 @@
-# Connect a real product to reviews and analysis
+# Real product reviews and analysis
 
-## Current status
+Normal backend startup now prepares the saved Logitech M185 product, imports five
+attributed review entries, and creates a saved-review assessment with authenticity and offline text analysis. Select
+**Logitech M185** through saved-product search or open the supported Walmart product
+page and the extension. Reviews and Analysis use the same saved Product ID.
+Teammates need the updated code and normal backend setup; no manual database edits
+or separate seed command are required.
 
-The extension uses the existing review and analysis endpoints with the selected
-product's permanent ID. Search and opening the Walmart page select the same record.
-The connection is tested with synthetic teammate outputs in temporary databases.
-Those tests do not establish that real reviews have been collected or analyzed.
+## Source and coverage
 
-On October 9, 2026, the local Logitech M185 record had zero saved reviews and no
-analysis. Real-data acceptance remains pending until Matthew and Jakob provide
-their results. Do not mark the demonstration complete based on fixtures.
+- Product: Logitech M185 Swift Gray, Walmart item `16207314`.
+- Product page: https://www.walmart.com/ip/Logitech-M185-Wireless-Computer-Mouse/16207314
+- Review source: https://www.walmart.com/reviews/product/16207314
+- Snapshot: `backend/real_products/logitech-m185-reviews.json`, captured November 16, 2026.
+- Coverage: two complete Grey-variant reviews and three short, explicitly labeled
+  Blue-variant excerpts (Peggy, Kyle, and PAUL). These are genuine sourced reviews, not sample
+  fixtures. They are a small saved subset, not a live feed or a representative survey
+  of all customers. The source page includes reviews for other variants as well.
 
-## Team handoff
+The importer retains reviewer names, dates, ratings, purchase-verification flags,
+and source links. Internal IDs are stable content hashes, not claimed Walmart IDs.
+It validates the snapshot and product association before inserting anything. It
+adds missing rows without replacing existing reviews, and avoids duplicates on
+restart, including matching reviews previously saved under teammate IDs.
 
-- Product: Walmart Logitech M185 Swift Gray, item `16207314`.
-- Saved Product ID: `P7d1fe930a95f58ab942b45b9ad2084c3`.
-- Source: `https://www.walmart.com/ip/Logitech-M185-Wireless-Computer-Mouse/16207314`.
-- Matthew saves collected reviews in `reviews` using that `product_id` and the
-  existing review fields (including source and source URL when available).
-- Jakob saves his generated findings in `analyses` using the same `product_id`.
-  His `total_reviews` must describe the reviews actually analyzed; the extension
-  does not replace it with the count of saved rows.
-- Allen passes the ID through selection, retrieves both responses, and displays
-  the returned data and its availability. Collection, review filtering, and
-  analysis generation remain with their feature owners.
+## What the assessment means
 
-Existing endpoints:
+The basic assessment uses the existing Review Intelligence authenticity calculator
+on **all reviews currently saved for this product**. It saves the trust score,
+suspicious-review percentage, review count, low-data confidence, factor explanations,
+and individual review reasons together with a transparent summary of the stored
+ratings and snapshot coverage. Scores are heuristic indicators, not proof that a
+review is authentic or fake. This selected subset cannot support broad product conclusions.
 
-```text
-GET /api/products/{productId}/reviews
-GET /api/products/{productId}/analysis
+Text sentiment uses [VADER](https://github.com/cjhutto/vaderSentiment), a packaged
+lexicon and rules, through the existing sentiment aggregation and aspect-extraction
+code. No model download is needed. The summary explicitly names this method and
+shows its positive/negative/neutral counts. Text sentiment is independent of the
+star rating; implicit complaints and sarcasm can be missed. Pros/cons are extracted
+only from supported aspects in the text. Excerpt-based findings may omit context from the full reviews. Missing optional findings do not hide
+reviews or other analysis results. No sample analysis is substituted for a real product. Existing teammate
+NLP analysis is preserved, including its original analyzed count; the dashboard
+identifies differences between that count and the current saved-review count.
+
+## Adding review data and refreshing
+
+The selected product's database ID is normally
+`P7d1fe930a95f58ab942b45b9ad2084c3`; startup preserves an existing ID for the same
+saved product URL. Use that actual ID for any later imports or analysis.
+
+To import another validated snapshot for this supported product, or recompute the
+basic assessment after adding saved reviews, run from the repository root:
+
+```sh
+python -m backend.saved_review_pipeline PRODUCT_ID backend/real_products/logitech-m185-reviews.json
 ```
 
-The review response has `productId` and a `reviews` array whose entries also carry
-that ID. Analysis supplies `productId`, `productName`, `summary`, `sentiment`,
-`pros`, `cons`, `confidence`, `trustScore`, `suspiciousReviewPercentage`,
-`totalReviews`, and `isSample`. See the existing response models in
-`backend/product_reviews.py` and `backend/review_intelligence.py`.
+The command accepts `--db PATH` and respects `TUFFY_DB_PATH`. Review insertion and
+basic assessment generation are one transaction. It updates its own basic
+assessment but preserves external NLP analysis. It does not download reviews.
 
-Use the existing storage/API contracts. Do not change sample seed files to attach
-their output to the real product. The backend's sample flag reflects the product
-record, so incorrectly labeled data must be corrected by its owner.
+To replace the offline summary with the existing optional transformer analysis,
+use its NLP environment and command:
 
-## Expected behavior
+```sh
+python -m backend.refresh_product_analysis PRODUCT_ID --create-missing
+```
 
-- Reviews and analysis load independently for the same Product ID.
-- Both tabs show **Saved reviews** and **Reviews used in analysis**. A count
-  difference is labeled without assuming why it differs.
-- Missing reviews show an empty-review message. Missing analysis shows an
-  unavailable-summary/analysis message. Failed requests offer the existing retry
-  controls, independently of the other section.
-- Wrong-product responses and explicitly sample analysis for real products are
-  rejected. Real products never fall back to built-in sample findings.
-- Selecting another product or returning to search clears old findings. Delayed
-  successes and failures cannot restore the previous product's analysis.
-- Summary, sentiment, confidence, pros/cons, and trust information are displayed
-  as supplied. This connection does not generate or recalculate findings.
+That requires the model and compatible pinned NLP packages. Installation of the
+current NLP requirements failed on the Intel Mac used for this change because no
+compatible `torch==2.14.1` distribution was available. Normal startup therefore explicitly uses portable VADER analysis instead; it does
+not silently pretend the transformer ran. Its dependency is included in both backend
+requirements files. No additional NLP installation is needed for the saved-product flow.
+After changes, refresh the extension to reload saved results; the UI refresh reads
+saved data rather than collecting reviews or running NLP.
 
-## Verify after teammate data is available
+## Verification
 
-1. Confirm the same Product ID is used in all three database tables.
-2. Start the backend against that database and reload the unpacked extension.
-3. Open the supported Walmart product page, then the extension. In **Reviews**,
-   compare the saved text, source, rating, and date with the collected data.
-4. In **Analysis**, compare the findings and analyzed count with Jakob's results.
-   Confirm neither tab shows sample analysis for this real product.
-5. Go back and search `Logitech M185`; confirm the same reviews and analysis.
-6. Switch to a second product and verify that no Logitech findings remain.
-7. Check a product with missing reviews or analysis. One section's missing data
-   must not hide available data in the other.
+Automated integration tests use the actual bundled snapshot with temporary
+databases and check both API responses, repeated startup, product isolation,
+invalid inputs, existing-data preservation, duplicate detection, recalculation, and
+transaction rollback when analysis fails. Existing dashboard tests cover request
+failures, retry, switching products, stale responses, and missing optional fields.
 
-## Validation performed
-
-- `python -m pytest -q`: 161 passed, including a temporary-database handoff test
-  covering name/page lookup, product isolation, sample separation, differing
-  counts, and missing data.
-- `npm run test:search` and `npm run test:intelligence`: passed. Analysis state
-  tests cover wrong IDs, sample rejection, independent failures, retry, Back,
-  switching, late responses, and count labeling.
-- An isolated Chrome smoke test passed with the actual popup, a simulated tab
-  URL, and a temporary API/database containing synthetic reviews and analysis.
-  It verified rendered findings/counts, product switching, missing analysis,
-  sample rejection, independent request failures, and analysis retry. No test
-  records were added to the user's database.
-- The Product Search CI job includes the new analysis-state tests. The Backend
-  Tests job discovers the new integration test.
-
-These results use controlled data; real-data acceptance must be recorded after
-the teammate handoff and the manual checks above.
+A browser check against a running backend and a fresh temporary database verifies
+name and saved-page-URL selection (plus automatic detection with a supplied active-tab URL), five rendered review cards with source links,
+the matching analysis count, offline sentiment and summary, low confidence and explanations, and Back.
+This validates the saved snapshot flow; it does not establish live review collection,
+NLP model accuracy, or complete review coverage.

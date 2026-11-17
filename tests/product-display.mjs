@@ -1,7 +1,21 @@
+
 export function formatProductPrice(price, currency = "USD") {
+  // Sprint 5: Distinguish missing prices from actual zero prices.
+  if (
+    price === null ||
+    price === undefined ||
+    price === "" ||
+    (typeof price === "string" && price.trim() === "")
+  ) {
+    return "Price unavailable";
+  }
+
   const numericPrice = Number(price);
 
-  if (!Number.isFinite(numericPrice) || numericPrice < 0) {
+  if (
+    !Number.isFinite(numericPrice) ||
+    numericPrice < 0
+  ) {
     return "Price unavailable";
   }
 
@@ -21,7 +35,10 @@ export function formatProductPrice(price, currency = "USD") {
 }
 
 export function formatProductRetailer(retailer) {
-  if (typeof retailer !== "string" || retailer.trim() === "") {
+  if (
+    typeof retailer !== "string" ||
+    retailer.trim() === ""
+  ) {
     return "Retailer unavailable";
   }
 
@@ -29,6 +46,16 @@ export function formatProductRetailer(retailer) {
 }
 
 export function formatProductRating(rating) {
+  // Missing ratings must not be displayed as 0/5.
+  if (
+    rating === null ||
+    rating === undefined ||
+    rating === "" ||
+    (typeof rating === "string" && rating.trim() === "")
+  ) {
+    return "No rating";
+  }
+
   const numericRating = Number(rating);
 
   if (
@@ -43,14 +70,21 @@ export function formatProductRating(rating) {
 }
 
 export function getSafeProductImage(imageUrl) {
-  if (typeof imageUrl !== "string" || imageUrl.trim() === "") {
+  if (
+    typeof imageUrl !== "string" ||
+    imageUrl.trim() === ""
+  ) {
     return null;
   }
 
   try {
     const url = new URL(imageUrl);
 
-    if (url.protocol !== "http:" && url.protocol !== "https:") {
+    // Only allow HTTP and HTTPS image URLs.
+    if (
+      url.protocol !== "http:" &&
+      url.protocol !== "https:"
+    ) {
       return null;
     }
 
@@ -73,19 +107,26 @@ export function buildProductDisplay(product) {
 
   return {
     name:
-      typeof product.name === "string" && product.name.trim()
+      typeof product.name === "string" &&
+      product.name.trim()
         ? product.name.trim()
         : "Product unavailable",
 
-    retailer: formatProductRetailer(product.retailer),
+    retailer: formatProductRetailer(
+      product.retailer
+    ),
 
     price: formatProductPrice(
       product.price,
-      product.currency,
+      product.currency
     ),
 
-    rating: formatProductRating(product.rating),
+    rating: formatProductRating(
+      product.rating
+    ),
 
-    image: getSafeProductImage(product.image),
+    image: getSafeProductImage(
+      product.image
+    ),
   };
 }
