@@ -92,3 +92,41 @@ test("invalid health confirmation and malformed success body do not show Connect
   await assert.rejects(client.request('/health'),/did not confirm/);assert.equal(client.getState().label,'API issue');
   mode='json';await assert.rejects(client.request('/reviews'),/Invalid JSON/);assert.equal(client.getState().label,'API issue');
 });
+
+test('switching products clears old errors but keeps current failures and global errors', async () => {
+  const client=createApiClient('http://test',async url=>url.endsWith('/health')?health():failure(503));
+  client.setSelectedProduct('A');
+  await assert.rejects(client.request('/api/products/A/reviews'));
+  client.setSelectedProduct('B');
+  await client.request('/health');
+  assert.equal(client.getState().label,'Connected');
+  await assert.rejects(client.request('/api/products/B/analysis'));
+  client.setSelectedProduct('B');
+  await client.request('/health');
+  assert.equal(client.getState().label,'API issue');
+  client.setSelectedProduct(null);
+  assert.equal(client.getState().label,'Connected');
+  await assert.rejects(client.request('/api/products?q=mouse'));
+  client.setSelectedProduct('C');
+  assert.equal(client.getState().label,'API issue');
+});
+
+for (const outcome of ['server','network','success']) {
+  test(`late abandoned product ${outcome} cannot change current connection status`,async()=>{
+    const pending=deferred();let first=true;
+    const client=createApiClient('http://test',async()=>{
+      if(first){first=false;return pending.promise;}
+      return outcome==='success'?failure(503):ok({});
+    });
+    client.setSelectedProduct('A');
+    const old=client.request('/api/products/A/reviews').catch(()=>{});
+    client.setSelectedProduct('B');
+    client.setSelectedProduct('A');
+    await client.request('/api/products/A/analysis').catch(()=>{});
+    const expected=client.getState().label;
+    if(outcome==='network')pending.reject(new TypeError('Old outage'));
+    else pending.resolve(outcome==='server'?failure(503):ok({}));
+    await old;
+    assert.equal(client.getState().label,expected);
+  });
+}

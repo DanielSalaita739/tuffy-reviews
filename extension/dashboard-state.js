@@ -1,8 +1,10 @@
-import { request } from "./api.js";
+import { request, apiClient } from "./api.js";
 import { createDashboardRequests } from "./dashboard-requests.mjs";
 
 const productPath = id => `/api/products/${encodeURIComponent(id)}`;
+apiClient.setSelectedProduct(null);
 const dashboard = createDashboardRequests({
+  onSelectionChange: id => apiClient.setSelectedProduct(id),
   loadProduct: id => request(productPath(id)),
   loadReviews: id => request(`${productPath(id)}/reviews`),
   loadAnalysis: id => request(`${productPath(id)}/analysis`),

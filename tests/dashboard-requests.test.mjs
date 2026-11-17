@@ -98,3 +98,37 @@ test('sample analysis waits for confirmed demo metadata and rejects real product
   await real.selection.select('REAL'); await tick();
   assert.equal(real.analysis.getState().status, 'error');
 });
+
+// Exercise the same client + selection wiring used by the actual dashboard.
+import { createApiClient } from '../extension/api-client.mjs';
+test('product selection retires old badge errors before starting new dashboard requests',async()=>{
+  const client=createApiClient('http://test',async url=>{
+    const [,id,section]=new URL(url).pathname.match(/^\/api\/products\/([^/]+)(?:\/(.+))?$/);
+    if(id==='A' && section==='reviews')return {ok:false,status:503,json:async()=>({detail:'A reviews failed'})};
+    const data=section==='reviews'?{productId:id,reviews:[]}:
+      section==='analysis'?findings(id):product(id);
+    return {ok:true,status:200,json:async()=>data};
+  });
+  client.setSelectedProduct(null);
+  const d=createDashboardRequests({
+    onSelectionChange:id=>client.setSelectedProduct(id),
+    loadProduct:id=>client.request(`/api/products/${id}`),
+    loadReviews:id=>client.request(`/api/products/${id}/reviews`),
+    loadAnalysis:id=>client.request(`/api/products/${id}/analysis`),
+    loadPricing:id=>client.request(`/api/products/${id}/pricing`),
+  });
+  await d.selection.select('A');await tick();
+  assert.equal(d.reviews.getState().status,'error');
+  assert.equal(client.getState().label,'API issue');
+  await d.selection.retry();await tick();
+  assert.equal(client.getState().label,'API issue');
+  await d.selection.select('B');await tick();
+  assert.equal(d.pricing.getState().status,'ready');
+  assert.equal(d.analysis.getState().status,'ready');
+  assert.equal(d.reviews.getState().status,'empty');
+  assert.equal(client.getState().label,'Connected');
+  await d.selection.select('A');await tick();
+  assert.equal(client.getState().label,'API issue');
+  d.selection.clear();
+  assert.equal(client.getState().label,'Connected');
+});
