@@ -104,10 +104,12 @@ def test_complete_review_intelligence_pipeline(e2e_database):
     assert "sound quality" in result["summary"].lower()
     assert "battery life" in result["summary"].lower()
 
-    assert result["trustScore"] == 85
-    assert result["suspiciousReviewPercentage"] == 12
-    assert result["totalReviews"] == 3
-    assert result["confidence"] == "medium"
+    # The shared authenticity calculator replaces the old seeded metrics too.
+    assert result["trustScore"] == 100
+    assert result["suspiciousReviewPercentage"] == 0
+    assert result["totalReviews"] == len(result["reviewResults"]) == 3
+    assert {review["reviewId"] for review in result["reviewResults"]} == {"R1", "R2", "R3"}
+    assert result["confidence"] == "low"
     assert result["isSample"] is False
 
 

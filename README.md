@@ -170,8 +170,10 @@ The explicit `--create-missing` option creates an analysis only after saved revi
 text has been analyzed successfully. It uses the existing sentiment, summary, and
 authenticity functions; it does not collect reviews or insert sample data. Without
 reviews it creates nothing, and a model failure leaves no partial analysis. Existing
-analyses keep the original refresh behavior (only sentiment, summary, pros and cons
-are updated). Refresh the extension to reload saved results. Opening a tab or clicking
+analyses are regenerated as one consistent result: sentiment, summary, pros, cons,
+review count, trust scores, confidence, and individual review explanations all use
+the same saved review snapshot. Analysis and explanations are saved in one transaction;
+a calculation or save failure preserves the previous result. Refresh the extension to reload saved results. Opening a tab or clicking
 its refresh button reads saved data; it does not run the NLP model.
 
 The bundled real product now has an offline assessment using the normal backend dependencies.
