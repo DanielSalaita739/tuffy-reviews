@@ -5,7 +5,7 @@ import { createProductAnalysis } from "./product-analysis.mjs";
 
 // Selection intent is independent of the outcome of the product-details request.
 // Search and saved-page entry both call selection.select(productId).
-export function createDashboardRequests({ loadProduct, loadReviews, loadAnalysis, loadPricing }) {
+export function createDashboardRequests({ loadProduct, loadReviews, loadAnalysis, loadPricing, onSelectionChange = () => {} }) {
   const details = createProductSelection(loadProduct);
   const intent = createProductSelection(id => ({ productId: id, productName: id }));
   let detailsDone = Promise.resolve();
@@ -21,11 +21,12 @@ export function createDashboardRequests({ loadProduct, loadReviews, loadAnalysis
       return detailsDone;
     },
     select(productId) {
+      onSelectionChange(productId);
       detailsDone = details.select(productId);
       void intent.select(productId);
       return detailsDone;
     },
-    clear() { intent.clear(); details.clear(); },
+    clear() { onSelectionChange(null); intent.clear(); details.clear(); },
   };
   const reviews = createProductReviews(intent, loadReviews);
   const analysis = createProductAnalysis(intent, loadAnalysis, async productId => {

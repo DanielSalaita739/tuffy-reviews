@@ -30,4 +30,8 @@ def get_review_statistics(path, product_id):
         if row["rating"] is not None
     ]
 
-    return aggregate_reviews(reviews)
+    statistics = aggregate_reviews(reviews)
+    # An absent rating excludes a review from rating calculations, not the
+    # saved-review count. Preserve the existing zero-average empty-data contract.
+    statistics["total_reviews"] = len(rows)
+    return statistics

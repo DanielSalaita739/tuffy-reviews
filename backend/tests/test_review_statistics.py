@@ -132,3 +132,35 @@ def test_review_statistics_missing_product(tmp_path):
         )
 
     assert response.status_code == 404
+
+
+def test_unrated_reviews_count_toward_total_but_not_average(tmp_path):
+    path = tmp_path / 'mixed.sqlite3'
+    with TestClient(create_app(path)) as client:
+        with connect(path) as db:
+            db.execute("INSERT INTO products(product_id,product_name) VALUES ('MIXED','Mixed'),('OTHER','Other')")
+            db.executemany(
+                'INSERT INTO reviews(review_id,product_id,review_text,rating) VALUES (?,?,?,?)',
+                [('R1','MIXED','Rated',5),('R2','MIXED','Rated',3),
+                 ('R3','MIXED','Unrated',None),('R4','OTHER','Unrelated',1)],
+            )
+        reviews = client.get('/api/products/MIXED/reviews').json()['reviews']
+        stats = client.get('/api/products/MIXED/review-statistics').json()
+        assert stats['total_reviews'] == len(reviews) == 3
+        assert stats['average_rating'] == 4
+        assert sum(stats['rating_distribution'].values()) == 2
+        assert stats['rating_distribution']['5_star'] == 1
+        assert stats['rating_distribution']['3_star'] == 1
+
+
+def test_all_unrated_reviews_are_still_counted(tmp_path):
+    path = tmp_path / 'unrated.sqlite3'
+    with TestClient(create_app(path)) as client:
+        with connect(path) as db:
+            db.execute("INSERT INTO products(product_id,product_name) VALUES ('UNRATED','Unrated')")
+            db.execute("INSERT INTO reviews(review_id,product_id,review_text) VALUES ('R1','UNRATED','No stars')")
+        stats = client.get('/api/products/UNRATED/review-statistics').json()
+        assert stats['total_reviews'] == 1
+        # Existing API convention when no ratings exist, including empty products.
+        assert stats['average_rating'] == 0
+        assert sum(stats['rating_distribution'].values()) == 0
