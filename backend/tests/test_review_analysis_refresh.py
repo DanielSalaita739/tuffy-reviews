@@ -114,8 +114,8 @@ def test_refresh_updates_generated_insights(analysis_db):
     assert "Poor battery life" in row["cons_json"]
 
 
-def test_refresh_preserves_existing_metrics(analysis_db):
-    """NLP refresh must not overwrite teammate-owned metrics."""
+def test_refresh_recalculates_metrics_with_existing_authenticity_logic(analysis_db):
+    """All results must describe the current reviews using the shared calculator."""
 
     refresh_review_analysis(
         analysis_db,
@@ -136,10 +136,13 @@ def test_refresh_preserves_existing_metrics(analysis_db):
             ("HEADPHONES",),
         ).fetchone()
 
-    assert row["trust_score"] == 85
-    assert row["suspicious_review_percentage"] == 12
+    from backend.product_reviews import get_product_reviews
+    from backend.review_authenticity import calculate_authenticity
+    expected = calculate_authenticity(get_product_reviews(analysis_db, "HEADPHONES").reviews)
+    assert row["trust_score"] == expected["trustScore"]
+    assert row["suspicious_review_percentage"] == expected["suspiciousReviewPercentage"]
     assert row["total_reviews"] == 3
-    assert row["confidence"] == "medium"
+    assert row["confidence"] == "low"
 
 
 def test_refresh_missing_analysis_returns_404(analysis_db):
@@ -204,9 +207,9 @@ def test_api_returns_refreshed_analysis(analysis_db):
     assert "Good sound quality" in result["pros"]
     assert "Poor battery life" in result["cons"]
 
-    assert result["trustScore"] == 85
-    assert result["suspiciousReviewPercentage"] == 12
-    assert result["confidence"] == "medium"
+    assert result["totalReviews"] == len(result["reviewResults"]) == 3
+    assert result["trustScore"] == 100 - result["suspiciousReviewPercentage"]
+    assert result["confidence"] == "low"
     assert result["isSample"] is False
 
 
@@ -326,3 +329,49 @@ def test_creation_requires_known_product(analysis_db):
         refresh_review_analysis(analysis_db, 'UNKNOWN',
             classifier=fake_classifier, create_missing=True)
     assert error.value.status_code == 404
+
+
+def test_added_and_removed_reviews_refresh_counts_confidence_and_explanations(analysis_db):
+    refresh_review_analysis(analysis_db, 'HEADPHONES', classifier=fake_classifier)
+    with database.connect(analysis_db) as db:
+        db.execute("INSERT INTO products(product_id,product_name) VALUES ('OTHER','Other')")
+        db.executemany(
+            'INSERT INTO reviews(review_id,product_id,review_text) VALUES (?,?,?)',
+            [('R4','HEADPHONES','Terrible comfort.'),
+             ('R5','HEADPHONES','Excellent performance.'),
+             ('OTHER-R','OTHER','Other review')],
+        )
+    assert refresh_review_analysis(analysis_db, 'HEADPHONES', classifier=fake_classifier)
+    with TestClient(create_app(analysis_db)) as client:
+        data = client.get('/api/products/HEADPHONES/analysis').json()
+        assert data['totalReviews'] == len(data['reviewResults']) == 5
+        assert {r['reviewId'] for r in data['reviewResults']} == {'R1','R2','R3','R4','R5'}
+        assert data['confidence'] == 'medium'
+        assert 'Uncomfortable to use' in data['cons']
+        assert 'Good performance' in data['pros']
+        assert client.get('/api/products/OTHER/analysis').status_code == 404
+        with database.connect(analysis_db) as db:
+            db.execute("DELETE FROM reviews WHERE review_id IN ('R4','R5')")
+        assert refresh_review_analysis(analysis_db, 'HEADPHONES', classifier=fake_classifier)
+        data = client.get('/api/products/HEADPHONES/analysis').json()
+        assert data['totalReviews'] == len(data['reviewResults']) == 3
+        assert data['confidence'] == 'low'
+        assert {r['reviewId'] for r in data['reviewResults']} == {'R1','R2','R3'}
+        assert 'Uncomfortable to use' not in data['cons']
+        assert 'Good performance' not in data['pros']
+
+
+def test_explanation_save_failure_rolls_back_entire_refresh(analysis_db):
+    import sqlite3
+    refresh_review_analysis(analysis_db, 'HEADPHONES', classifier=fake_classifier)
+    with database.connect(analysis_db) as db:
+        before_analysis = dict(db.execute('SELECT * FROM analyses').fetchone())
+        before_explanations = dict(db.execute('SELECT * FROM review_authenticity_explanations').fetchone())
+        db.execute("INSERT INTO reviews(review_id,product_id,review_text) VALUES ('R4','HEADPHONES','Terrible comfort.')")
+        db.execute('''CREATE TRIGGER fail_explanation_update BEFORE UPDATE ON review_authenticity_explanations
+                      BEGIN SELECT RAISE(ABORT, 'Controlled write failure'); END''')
+    with pytest.raises(sqlite3.IntegrityError, match='Controlled write failure'):
+        refresh_review_analysis(analysis_db, 'HEADPHONES', classifier=fake_classifier)
+    with database.connect(analysis_db) as db:
+        assert dict(db.execute('SELECT * FROM analyses').fetchone()) == before_analysis
+        assert dict(db.execute('SELECT * FROM review_authenticity_explanations').fetchone()) == before_explanations

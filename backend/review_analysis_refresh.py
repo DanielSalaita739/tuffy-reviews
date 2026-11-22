@@ -62,7 +62,7 @@ def build_review_summary(sentiment, pros, cons):
 
 
 def refresh_review_analysis(path, product_id, classifier=None, *, create_missing=False):
-    """Generate and persist updated sentiment, pros, and cons."""
+    """Regenerate insights and authenticity metrics from the same saved reviews."""
 
     # Verify an analysis record exists before doing expensive NLP work.
     with database.connect(path) as db:
@@ -110,57 +110,50 @@ def refresh_review_analysis(path, product_id, classifier=None, *, create_missing
 
     summary = build_review_summary(sentiment, pros, cons)
 
-    # Explicit first-time generation uses the same teammate-owned scoring logic.
-    # Do not insert placeholders before NLP succeeds.
-    if existing is None:
-        metrics = calculate_authenticity(product_reviews.reviews)
-        with database.connect(path) as db:
+    # Both first-time generation and refresh use the same review snapshot and
+    # existing authenticity calculator. Finish all calculations before writing.
+    metrics = calculate_authenticity(product_reviews.reviews)
+    values = (
+        metrics["trustScore"], metrics["suspiciousReviewPercentage"],
+        metrics["totalReviews"], metrics["confidence"], sentiment, summary,
+        json.dumps(pros), json.dumps(cons),
+    )
+    with database.connect(path) as db:
+        if existing is None:
             db.execute(
                 """INSERT INTO analyses
                 (product_id, trust_score, suspicious_review_percentage,
                  total_reviews, confidence, sentiment, summary, pros_json, cons_json)
                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)""",
-                (product_id, metrics["trustScore"], metrics["suspiciousReviewPercentage"],
-                 metrics["totalReviews"], metrics["confidence"], sentiment, summary,
-                 json.dumps(pros), json.dumps(cons)),
+                (product_id, *values),
             )
-            db.execute(
-                """INSERT INTO review_authenticity_explanations
-                (product_id, breakdown_json, confidence_explanation, review_results_json)
-                VALUES (?, ?, ?, ?)
-                ON CONFLICT(product_id) DO UPDATE SET
-                breakdown_json=excluded.breakdown_json,
-                confidence_explanation=excluded.confidence_explanation,
-                review_results_json=excluded.review_results_json""",
-                (product_id, json.dumps(metrics["trustScoreBreakdown"]),
-                 metrics["confidenceExplanation"], json.dumps(metrics["reviewResults"])),
+        else:
+            cursor = db.execute(
+                """UPDATE analyses SET trust_score = ?,
+                    suspicious_review_percentage = ?, total_reviews = ?,
+                    confidence = ?, sentiment = ?, summary = ?,
+                    pros_json = ?, cons_json = ?
+                WHERE product_id = ?""",
+                (*values, product_id),
             )
-        return True
+            if cursor.rowcount == 0:
+                raise HTTPException(
+                    status_code=404,
+                    detail="Review analysis not found for this product.",
+                )
 
-    # Only update generated fields. Preserve teammate-owned metrics.
-    with database.connect(path) as db:
-        cursor = db.execute(
-            """
-            UPDATE analyses
-            SET sentiment = ?,
-                summary = ?,
-                pros_json = ?,
-                cons_json = ?
-            WHERE product_id = ?
-            """,
-            (
-                sentiment,
-                summary,
-                json.dumps(pros),
-                json.dumps(cons),
-                product_id,
-            ),
+        # Save explanations in the same transaction as the analysis. A failure
+        # here must not leave new text findings paired with old trust results.
+        db.execute(
+            """INSERT INTO review_authenticity_explanations
+            (product_id, breakdown_json, confidence_explanation, review_results_json)
+            VALUES (?, ?, ?, ?)
+            ON CONFLICT(product_id) DO UPDATE SET
+            breakdown_json=excluded.breakdown_json,
+            confidence_explanation=excluded.confidence_explanation,
+            review_results_json=excluded.review_results_json""",
+            (product_id, json.dumps(metrics["trustScoreBreakdown"]),
+             metrics["confidenceExplanation"], json.dumps(metrics["reviewResults"])),
         )
-
-        if cursor.rowcount == 0:
-            raise HTTPException(
-                status_code=404,
-                detail="Review analysis not found for this product.",
-            )
 
     return True
