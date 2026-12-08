@@ -329,3 +329,125 @@ def test_rating_preserved():
     )
 
     assert result["review_rating"] == 3
+
+
+
+# SCRUM-236: Review Aggregation Data Integrity Regression Tests
+
+
+def test_aggregate_mixed_numeric_ratings():
+    """Integer and fractional ratings must all be counted."""
+
+    reviews = [
+        {"review_rating": 5},
+        {"review_rating": 4.0},
+        {"review_rating": 4.5},
+        {"review_rating": 3},
+    ]
+
+    result = aggregate_reviews(reviews)
+
+    assert result["total_reviews"] == 4
+    assert result["average_rating"] == 4.12
+
+    assert result["rating_distribution"] == {
+        "5_star": 2,
+        "4_star": 1,
+        "3_star": 1,
+        "2_star": 0,
+        "1_star": 0,
+    }
+
+    assert sum(result["rating_distribution"].values()) == 4
+
+
+@pytest.mark.parametrize(
+    "rating, expected_category",
+    [
+        (0, "1_star"),
+        (0.5, "1_star"),
+        (1.0, "1_star"),
+        (1.4, "1_star"),
+        (1.5, "2_star"),
+        (2.4, "2_star"),
+        (2.5, "3_star"),
+        (3.4, "3_star"),
+        (3.5, "4_star"),
+        (4.0, "4_star"),
+        (4.4, "4_star"),
+        (4.5, "5_star"),
+        (5.0, "5_star"),
+    ],
+)
+def test_rating_distribution_boundaries(
+    rating, expected_category
+):
+    """Verify consistent classification at rating boundaries."""
+
+    result = aggregate_reviews([
+        {"review_rating": rating}
+    ])
+
+    assert result["total_reviews"] == 1
+    assert result["average_rating"] == rating
+    assert result["rating_distribution"][expected_category] == 1
+    assert sum(result["rating_distribution"].values()) == 1
+
+
+@pytest.mark.parametrize(
+    "rating",
+    [
+        -1,
+        5.1,
+        6,
+        True,
+        False,
+        None,
+        "4",
+        float("nan"),
+        float("inf"),
+        float("-inf"),
+    ],
+)
+def test_aggregation_rejects_invalid_ratings(rating):
+    """Invalid ratings must not corrupt aggregation results."""
+
+    with pytest.raises(ValueError):
+        aggregate_reviews([
+            {"review_rating": rating}
+        ])
+
+
+def test_aggregate_empty_reviews():
+    """Preserve the existing empty-data response contract."""
+
+    result = aggregate_reviews([])
+
+    assert result["total_reviews"] == 0
+    assert result["average_rating"] == 0
+    assert sum(result["rating_distribution"].values()) == 0
+
+
+def test_aggregation_preserves_original_rating_average():
+    """Distribution rounding must not change the numeric average."""
+
+    reviews = [
+        {"review_rating": 3.5},
+        {"review_rating": 4.5},
+    ]
+
+    result = aggregate_reviews(reviews)
+
+    assert result["average_rating"] == 4.0
+    assert result["rating_distribution"]["4_star"] == 1
+    assert result["rating_distribution"]["5_star"] == 1
+
+
+def test_legacy_aggregation_uses_shared_implementation():
+    """Prevent the legacy and backend calculations from diverging."""
+
+    from review_aggregation import (
+        aggregate_reviews as legacy_aggregate
+    )
+
+    assert legacy_aggregate is aggregate_reviews

@@ -1,3 +1,7 @@
+
+from backend.review_aggregation import aggregate_reviews
+
+
 print("Tuffy Review Aggregation System")
 
 reviews_by_source = {
@@ -32,6 +36,7 @@ reviews_by_source = {
     "Target": None  # Simulating a source with no reviews
 }
 
+
 def normalize_reviews(review, source, product_id, index):
     review_id = f"{product_id}_{source}_{index}"
 
@@ -55,8 +60,10 @@ def normalize_reviews(review, source, product_id, index):
             "review_rating": review["rating"],
         }
 
+
 def collect_reviews(reviews_by_source, product_id):
     normalized_reviews = []
+
     for source, reviews in reviews_by_source.items():
         if reviews is None:
             print(f"WARNING: Source '{source}' has no reviews available.")
@@ -65,10 +72,13 @@ def collect_reviews(reviews_by_source, product_id):
         print(f"Found {len(reviews)} reviews for source '{source}'")
 
         for index, review in enumerate(reviews):
-            normalized_review = normalize_reviews(review, source, product_id, index)
+            normalized_review = normalize_reviews(
+                review, source, product_id, index
+            )
             normalized_reviews.append(normalized_review)
 
     return normalized_reviews
+
 
 def remove_duplicates(reviews):
     unique_reviews = []
@@ -89,48 +99,24 @@ def remove_duplicates(reviews):
 
     return unique_reviews
 
-def aggregate_reviews(reviews):
-    #Calculate overall review statistics
-    #Returns: average_rating, total_reviews, rating distribution
 
-    total_reviews = len(reviews)
-    rating_distribution = {
-        "5_star": 0,
-        "4_star": 0,
-        "3_star": 0,
-        "2_star": 0,
-        "1_star": 0,
-    }
+# SCRUM-236:
+# The duplicate aggregate_reviews() implementation was removed.
+# This module now imports the authoritative implementation from
+# backend.review_aggregation to ensure consistent calculations.
 
-    if total_reviews == 0:
-        return {
-            "average_rating": 0,
-            "total_reviews": 0,
-            "rating_distribution": rating_distribution
-        }
-    
-    rating_total = 0
-    for review in reviews:
-        rating = review["review_rating"]
-        rating_total += rating
-        rating_key = f"{rating}_star"
-
-        if rating_key in rating_distribution:
-            rating_distribution[rating_key] += 1
-
-    average_rating = rating_total / total_reviews
-
-    return {
-        "average_rating": round(average_rating, 2),
-        "total_reviews": total_reviews,
-        "rating_distribution": rating_distribution
-    }
 
 if __name__ == "__main__":
-    collected_reviews = collect_reviews(reviews_by_source, product_id="12345")
+    collected_reviews = collect_reviews(
+        reviews_by_source,
+        product_id="12345",
+    )
+
     cleaned_reviews = remove_duplicates(collected_reviews)
     aggregation = aggregate_reviews(cleaned_reviews)
+
     print("\nFINAL REVIEWS:")
+
     for review in cleaned_reviews:
         print("-" * 40)
         print(f"Review ID: {review['review_id']}")
@@ -138,8 +124,8 @@ if __name__ == "__main__":
         print(f"Source: {review['source']}")
         print(f"Review Text: {review['review_text']}")
         print(f"Review Date: {review['review_date']}")
-        print(f"Review Rating: {review['review_rating']}") 
-    
+        print(f"Review Rating: {review['review_rating']}")
+
     print("\nAGGREGATED REVIEWS:")
     print(f"Average Rating: {aggregation['average_rating']}")
     print(f"Total Reviews: {aggregation['total_reviews']}")
