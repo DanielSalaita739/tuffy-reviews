@@ -46,6 +46,7 @@ CREATE TABLE IF NOT EXISTS reviews (
         CHECK (rating BETWEEN 0 AND 5),
 
     review_title TEXT,
+    is_excerpt INTEGER NOT NULL DEFAULT 0 CHECK (is_excerpt IN (0, 1)),
 
     review_text TEXT NOT NULL
         CHECK (length(trim(review_text)) > 0),
