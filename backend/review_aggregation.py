@@ -1,3 +1,4 @@
+
 print("Tuffy Review Aggregation System")
 
 reviews_by_source = {
@@ -31,6 +32,7 @@ reviews_by_source = {
     ],
     "Target": None  # Simulating a source with no reviews
 }
+
 
 def normalize_reviews(review, source, product_id, index):
     review_id = f"{product_id}_{source}_{index}"
@@ -70,8 +72,9 @@ def normalize_reviews(review, source, product_id, index):
         "source": source,
         "review_text": text.strip(),
         "review_date": date,
-        "review_rating": rating
+        "review_rating": rating,
     }
+
 
 def collect_reviews(reviews_by_source, product_id):
     normalized_reviews = []
@@ -92,6 +95,7 @@ def collect_reviews(reviews_by_source, product_id):
 
     return normalized_reviews
 
+
 def remove_duplicates(reviews):
     unique_reviews = []
     seen_reviews = set()
@@ -111,11 +115,23 @@ def remove_duplicates(reviews):
 
     return unique_reviews
 
+
 def aggregate_reviews(reviews):
-    #Calculate overall review statistics
-    #Returns: average_rating, total_reviews, rating distribution
+    """Calculate review statistics using consistent rating categories.
+
+    SCRUM-236: Support integer and floating-point ratings while
+    ensuring every valid rated review is represented in the
+    rating distribution.
+
+    Ratings are classified into the nearest whole-star category,
+    with half-star values rounded upward. Ratings below one star
+    are assigned to the lowest available category.
+
+    Original rating values are preserved for average calculations.
+    """
 
     total_reviews = len(reviews)
+
     rating_distribution = {
         "5_star": 0,
         "4_star": 0,
@@ -124,35 +140,61 @@ def aggregate_reviews(reviews):
         "1_star": 0,
     }
 
+    # Preserve existing empty-review behavior.
     if total_reviews == 0:
         return {
             "average_rating": 0,
             "total_reviews": 0,
-            "rating_distribution": rating_distribution
+            "rating_distribution": rating_distribution,
         }
-    
+
     rating_total = 0
+
     for review in reviews:
         rating = review["review_rating"]
-        rating_total += rating
-        rating_key = f"{rating}_star"
 
-        if rating_key in rating_distribution:
-            rating_distribution[rating_key] += 1
+        # Reject Boolean and non-numeric rating values.
+        if isinstance(rating, bool) or not isinstance(
+            rating, (int, float)
+        ):
+            raise ValueError("Rating must be numeric")
+
+        # Reject out-of-range and non-finite rating values.
+        # The 0-5 range preserves SQLite compatibility.
+        if not 0 <= rating <= 5:
+            raise ValueError("Rating must be between 0 and 5")
+
+        # Preserve the original rating for average calculations.
+        rating_total += rating
+
+        # SCRUM-236: Convert numeric ratings into consistent
+        # whole-star categories, rounding half-star values upward.
+        star_category = max(1, int(rating + 0.5))
+
+        rating_key = f"{star_category}_star"
+
+        rating_distribution[rating_key] += 1
 
     average_rating = rating_total / total_reviews
 
     return {
         "average_rating": round(average_rating, 2),
         "total_reviews": total_reviews,
-        "rating_distribution": rating_distribution
+        "rating_distribution": rating_distribution,
     }
 
+
 if __name__ == "__main__":
-    collected_reviews = collect_reviews(reviews_by_source, product_id="12345")
+    collected_reviews = collect_reviews(
+        reviews_by_source,
+        product_id="12345",
+    )
+
     cleaned_reviews = remove_duplicates(collected_reviews)
     aggregation = aggregate_reviews(cleaned_reviews)
+
     print("\nFINAL REVIEWS:")
+
     for review in cleaned_reviews:
         print("-" * 40)
         print(f"Review ID: {review['review_id']}")
@@ -160,8 +202,8 @@ if __name__ == "__main__":
         print(f"Source: {review['source']}")
         print(f"Review Text: {review['review_text']}")
         print(f"Review Date: {review['review_date']}")
-        print(f"Review Rating: {review['review_rating']}") 
-    
+        print(f"Review Rating: {review['review_rating']}")
+
     print("\nAGGREGATED REVIEWS:")
     print(f"Average Rating: {aggregation['average_rating']}")
     print(f"Total Reviews: {aggregation['total_reviews']}")
