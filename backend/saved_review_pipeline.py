@@ -95,7 +95,7 @@ def import_review_snapshot(path, product_id, source):
 
             duplicate = db.execute(
                 """
-                SELECT 1
+                SELECT review_id, is_excerpt
                 FROM reviews
                 WHERE product_id=?
                   AND source_url=?
@@ -113,6 +113,12 @@ def import_review_snapshot(path, product_id, source):
             ).fetchone()
 
             if duplicate:
+                # Reimporting a known excerpt also backfills older SQLite files.
+                if review.is_excerpt and not duplicate["is_excerpt"]:
+                    db.execute(
+                        "UPDATE reviews SET is_excerpt = 1 WHERE review_id = ?",
+                        (duplicate["review_id"],),
+                    )
                 continue
 
             # Generate a stable local ID without claiming
@@ -146,9 +152,10 @@ def import_review_snapshot(path, product_id, source):
                     verified_purchase,
                     source_retailer,
                     source_url,
-                    review_title
+                    review_title,
+                    is_excerpt
                 )
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                 ON CONFLICT(review_id) DO NOTHING
                 """,
                 (
@@ -162,6 +169,7 @@ def import_review_snapshot(path, product_id, source):
                     "Walmart",
                     SOURCE,
                     review.review_title,
+                    review.is_excerpt,
                 ),
             )
 
@@ -190,6 +198,7 @@ def import_review_snapshot(path, product_id, source):
                 verifiedPurchase=row["verified_purchase"],
                 source=row["source_retailer"],
                 sourceUrl=row["source_url"],
+                isExcerpt=row["is_excerpt"],
             )
             for row in rows
         ]
@@ -197,18 +206,7 @@ def import_review_snapshot(path, product_id, source):
         # Calculate authenticity metrics from saved reviews.
         metrics = calculate_authenticity(reviews)
 
-        # Short excerpts limit how reliably the text can be analyzed.
-        has_excerpts = any(
-            review.is_excerpt for review in snapshot.reviews
-        )
-
-        if has_excerpts:
-            metrics["confidence"] = "low"
-            metrics["confidenceExplanation"] = (
-                "Low confidence: this selected subset includes "
-                "short excerpts and multiple color variants; "
-                "full source reviews were not analyzed."
-            )
+        has_excerpts = any(review.isExcerpt for review in reviews)
 
         # Preserve teammate-generated analyses that do not
         # belong to this saved-review assessment pipeline.

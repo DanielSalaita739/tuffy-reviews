@@ -31,6 +31,7 @@ def initialize(path):
 
     with connect(path) as db:
         db.executescript((HERE / "schema.sql").read_text())
+        db.execute("BEGIN IMMEDIATE")
 
         # Existing SQLite files need additive upgrades because
         # CREATE TABLE does not add columns to existing tables.
@@ -51,6 +52,13 @@ def initialize(path):
                 ADD COLUMN rating REAL
                 CHECK (rating BETWEEN 0 AND 5)
                 """
+            )
+
+        review_columns = {row["name"] for row in db.execute("PRAGMA table_info(reviews)")}
+        if "is_excerpt" not in review_columns:
+            db.execute(
+                "ALTER TABLE reviews ADD COLUMN is_excerpt INTEGER "
+                "NOT NULL DEFAULT 0 CHECK (is_excerpt IN (0, 1))"
             )
 
         analysis_columns = {

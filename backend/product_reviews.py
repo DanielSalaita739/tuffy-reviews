@@ -1,6 +1,6 @@
 """Read the selected product's saved Review Aggregation data."""
 from fastapi import HTTPException
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 from . import database
 
@@ -16,6 +16,7 @@ class ProductReview(BaseModel):
     verifiedPurchase: bool | None
     source: str | None
     sourceUrl: str | None
+    isExcerpt: bool = Field(default=False, exclude=True)
 
 
 class ProductReviews(BaseModel):
@@ -43,5 +44,6 @@ def get_product_reviews(path, product_id):
             title=row["review_title"], text=row["review_text"], date=row["review_date"],
             verifiedPurchase=row["verified_purchase"], source=row["source_retailer"],
             sourceUrl=row["source_url"],
+            isExcerpt=row["is_excerpt"],
         ) for row in rows
     ])

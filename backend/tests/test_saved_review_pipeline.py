@@ -104,3 +104,24 @@ def test_analysis_failure_rolls_back_review_import(tmp_path, monkeypatch):
     with database.connect(path) as db:
         assert db.execute('SELECT count(*) FROM reviews').fetchone()[0] == 0
         assert db.execute('SELECT count(*) FROM analyses').fetchone()[0] == 0
+
+
+def test_regeneration_preserves_excerpt_confidence_after_existing_database_upgrade(tmp_path):
+    from backend.offline_sentiment import classify_offline
+    from backend.review_analysis_refresh import refresh_review_analysis
+
+    path = tmp_path / "db.sqlite3"
+    with TestClient(create_app(path, bootstrap_product=True)) as client:
+        product_id = client.get("/api/products", params={"q": "Logitech"}).json()[0]["productId"]
+
+    # Simulate a database from before excerpt provenance was stored.
+    with database.connect(path) as db:
+        db.execute("ALTER TABLE reviews DROP COLUMN is_excerpt")
+
+    with TestClient(create_app(path, bootstrap_product=True)) as client:
+        assert refresh_review_analysis(path, product_id, classifier=classify_offline)
+        analysis = client.get(f"/api/products/{product_id}/analysis").json()
+        assert analysis["totalReviews"] == 5
+        assert analysis["confidence"] == "low"
+        assert "excerpts" in analysis["confidenceExplanation"]
+        assert len(client.get(f"/api/products/{product_id}/reviews").json()["reviews"]) == 5

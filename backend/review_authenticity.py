@@ -73,6 +73,12 @@ def parse_review_date(value):
         return None
 
 
+def get_value(review, key, default=None):
+    if isinstance(review, dict):
+        return review.get(key, default)
+    return getattr(review, key, default)
+
+
 def detect_suspicious_reviews(reviews):
     """Evaluate reviews for potential authenticity concerns.
 
@@ -81,11 +87,6 @@ def detect_suspicious_reviews(reviews):
     and detection reasons.
     """
     reviews = list(reviews)
-
-    def get_value(review, key, default=None):
-        if isinstance(review, dict):
-            return review.get(key, default)
-        return getattr(review, key, default)
 
     normalized_texts = [
         normalize_text(get_value(review, "text", ""))
@@ -230,6 +231,7 @@ def calculate_authenticity(reviews):
 
     Existing Sprint 4 scoring behavior is preserved.
     """
+    reviews = list(reviews)
     results = detect_suspicious_reviews(reviews)
 
     total_reviews = len(results)
@@ -261,8 +263,11 @@ def calculate_authenticity(reviews):
 
     trust_score = 100 - suspicious_percentage
 
-    # Confidence depends on the review sample size.
-    if total_reviews < 5:
+    explanation = confidence_explanation(total_reviews)
+    if any(get_value(review, "isExcerpt", False) for review in reviews):
+        confidence = "low"
+        explanation = "Low confidence: this saved subset includes excerpts of reviews."
+    elif total_reviews < 5:
         confidence = "low"
     elif total_reviews < 20:
         confidence = "medium"
@@ -275,9 +280,7 @@ def calculate_authenticity(reviews):
         "suspiciousReviewPercentage": suspicious_percentage,
         "trustScore": trust_score,
         "confidence": confidence,
-        "confidenceExplanation": confidence_explanation(
-            total_reviews
-        ),
+        "confidenceExplanation": explanation,
         "trustScoreBreakdown": breakdown,
         "reviewResults": results,
     }
