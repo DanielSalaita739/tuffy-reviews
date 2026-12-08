@@ -1,5 +1,5 @@
 from dataclasses import dataclass
-from datetime import datetime
+from datetime import datetime, timezone
 from uuid import uuid4
 
 
@@ -62,9 +62,13 @@ def save_price_record(db, record):
     )
 
 
-def get_price_records(db, product_id):
-    rows = db.execute(
-        """
+def get_price_records(db, product_id, *, retailer_id=None):
+    """Saved observations for a product, oldest first by stored text.
+
+    Pass retailer_id to read (and parse) only that retailer's rows, so a
+    malformed row from another retailer cannot break this retailer's results.
+    """
+    query = """
         SELECT
             id,
             product_id,
@@ -74,9 +78,16 @@ def get_price_records(db, product_id):
             captured_at
         FROM price_records
         WHERE product_id = ?
-        ORDER BY captured_at ASC
-        """,
-        (product_id,),
+    """
+    params = [product_id]
+
+    if retailer_id is not None:
+        query += " AND retailer_id = ?"
+        params.append(retailer_id)
+
+    rows = db.execute(
+        query + " ORDER BY captured_at ASC",
+        params,
     ).fetchall()
 
     return [
@@ -90,6 +101,23 @@ def get_price_records(db, product_id):
         )
         for row in rows
     ]
+
+
+def in_chronological_order(records):
+    """Order records by the instant they describe, not by their text.
+
+    Timestamps with different UTC offsets do not sort correctly as text.
+    A timestamp without an offset is treated as UTC, as the pricing
+    endpoint already does.
+    """
+
+    def instant(record):
+        moment = record.captured_at
+        if moment.tzinfo is None:
+            return moment.replace(tzinfo=timezone.utc)
+        return moment.astimezone(timezone.utc)
+
+    return sorted(records, key=lambda record: (instant(record), record.id))
 
 
 def validate_price_observation(observation: PriceObservation) -> bool:

@@ -1,4 +1,5 @@
 import math
+import re
 from backend.price_tracking import (
     current_price,
     lowest_price,
@@ -75,3 +76,34 @@ def score_product_from_history(records, average_rating):
         lowest_price=lowest_price(records),
         average_rating=average_rating,
     )
+
+
+class InvalidSavedPricing(Exception):
+    """Saved price rows are malformed, so no score should be calculated."""
+
+
+def validate_saved_history(records):
+    """Reject stored prices or currencies that cannot be compared safely.
+
+    A price of zero is valid stored data (it is only unusable for the
+    score formula), so it is not rejected here.
+    """
+    for record in records:
+        price = record.price
+        if (
+            isinstance(price, bool)
+            or not isinstance(price, (int, float))
+            or not math.isfinite(price)
+            or price < 0
+        ):
+            raise InvalidSavedPricing("Saved pricing contains an invalid amount.")
+
+        if not isinstance(record.currency, str) or not re.fullmatch(
+            r"[A-Z]{3}", record.currency
+        ):
+            raise InvalidSavedPricing("Saved pricing contains an invalid currency.")
+
+    if len({record.currency for record in records}) > 1:
+        raise InvalidSavedPricing(
+            "Saved prices use multiple currencies and cannot be compared."
+        )
