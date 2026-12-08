@@ -22,8 +22,12 @@ from .review_aggregation import (
     remove_duplicates,
     aggregate_reviews,
 )
-from .best_deal import score_product_from_history
-from .price_tracking import get_price_records
+from .best_deal import (
+    InvalidSavedPricing,
+    score_product_from_history,
+    validate_saved_history,
+)
+from .price_tracking import get_price_records, in_chronological_order
 
 ProductId = Annotated[
     str,
@@ -98,15 +102,17 @@ def create_app(db_path=None, *, bootstrap_product=False):
         get_product(path, product_id)
 
         with database.connect(path) as db:
-            # Get all recorded prices for this product.
-            records = get_price_records(db, product_id)
-
-            # Keep price history specific to the selected retailer.
-            retailer_records = [
-                record
-                for record in records
-                if record.retailer_id == retailer_id
-            ]
+            try:
+                # Only this retailer's history is read and parsed, and it is
+                # ordered by real time so "current price" is the latest one.
+                retailer_records = in_chronological_order(
+                    get_price_records(db, product_id, retailer_id=retailer_id)
+                )
+            except (ValueError, TypeError, OverflowError):
+                raise HTTPException(
+                    status_code=503,
+                    detail="Saved pricing contains an invalid observation date.",
+                ) from None
 
             if not retailer_records:
                 raise HTTPException(
@@ -128,10 +134,24 @@ def create_app(db_path=None, *, bootstrap_product=False):
 
             average_rating = row["rating"]
 
-        score = score_product_from_history(
-            retailer_records,
-            average_rating,
-        )
+        try:
+            validate_saved_history(retailer_records)
+        except InvalidSavedPricing as error:
+            raise HTTPException(status_code=503, detail=str(error)) from None
+
+        try:
+            score = score_product_from_history(
+                retailer_records,
+                average_rating,
+            )
+        except ValueError:
+            # Stored data can be valid yet unusable for the formula (for
+            # example a $0 price). That means "unavailable", not a crash.
+            raise HTTPException(
+                status_code=422,
+                detail="Best Deal Score cannot be calculated from the saved "
+                "prices and rating.",
+            ) from None
 
         return {
             "product_id": product_id,
